@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrlitERP — نظام إدارة المؤسسات</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ===== RESET & VARIABLES ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --sidebar-bg:#1a1d2e;--accent:#7c3aed;--accent2:#6d28d9;--accent-light:#ede9fe;
+  --bg:#f3f4f6;--white:#fff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;
+  --red:#ef4444;--green:#10b981;--blue:#3b82f6;--yellow:#f59e0b;--orange:#f97316;
+  --table-header-bg:#fafafa;--table-row-hover:#f9fafb;--input-bg:#fafafa;
+  --more-info-bg:#f1f5f9;--alert-box-bg:#fff7f0;--alert-border:#fed7aa;
+  --shadow:rgba(0,0,0,0.07);--shadow-md:rgba(0,0,0,0.12);
+  --sidebar-width:230px;--topbar-h:58px;
+}
+body.dark{
+  --bg:#0f1117;--white:#1a1d2e;--text:#e5e7eb;--muted:#9ca3af;--border:#374151;
+  --table-header-bg:#1f2937;--table-row-hover:#1e2535;--input-bg:#111827;
+  --more-info-bg:#1f2937;--alert-box-bg:#1f1510;--alert-border:#92400e;
+  --shadow:rgba(0,0,0,0.35);--shadow-md:rgba(0,0,0,0.5);--sidebar-bg:#111827;
+  --accent-light:#2e1a5e;
+}
+
+/* ===== BASE ===== */
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);display:flex;height:100vh;overflow:hidden;direction:rtl;color:var(--text);transition:background .3s,color .3s;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(124,58,237,.4);border-radius:10px;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:var(--sidebar-width);background:var(--sidebar-bg);display:flex;flex-direction:column;height:100vh;flex-shrink:0;overflow-y:auto;overflow-x:hidden;transition:background .3s;position:relative;z-index:10;}
+.sidebar-logo{padding:22px 18px 6px;color:#fff;font-size:21px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;}
+.sidebar-logo span{color:var(--accent);}
+.sidebar-logo-icon{background:var(--accent);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sidebar-user{padding:4px 18px 14px;color:#9ca3af;font-size:12px;}
+.sidebar-user strong{color:#d1d5db;font-size:13px;}
+.sidebar-user .role{background:rgba(124,58,237,.3);color:#c4b5fd;font-size:10px;padding:2px 8px;border-radius:4px;display:inline-block;margin-top:3px;border:1px solid rgba(124,58,237,.4);}
+.nav-divider{font-size:10px;font-weight:700;color:#4b5563;letter-spacing:.08em;text-transform:uppercase;padding:10px 18px 4px;margin-top:4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;color:#9ca3af;cursor:pointer;font-size:13.5px;transition:all .15s;user-select:none;border-radius:0;position:relative;}
+.nav-item:hover{background:rgba(124,58,237,.15);color:#d1d5db;}
+.nav-item.active{background:linear-gradient(90deg,rgba(124,58,237,.25),rgba(124,58,237,.1));color:#c4b5fd;border-right:3px solid var(--accent);}
+.nav-item .icon{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.sidebar-bottom{margin-top:auto;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);}
+.lang-btns{display:flex;gap:4px;margin-bottom:12px;}
+.lang-btn{padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;background:#374151;color:#d1d5db;border:none;transition:background .2s;}
+.lang-btn.active{background:var(--accent);color:#fff;}
+.lang-btn:hover:not(.active){background:#4b5563;}
+.theme-toggle{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.theme-switch{position:relative;width:44px;height:22px;cursor:pointer;}
+.theme-switch input{opacity:0;width:0;height:0;}
+.theme-slider{position:absolute;inset:0;background:#374151;border-radius:22px;transition:background .3s;}
+.theme-slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#d1d5db;border-radius:50%;transition:transform .3s;}
+.theme-switch input:checked + .theme-slider{background:var(--accent);}
+.theme-switch input:checked + .theme-slider:before{transform:translateX(22px);background:#fff;}
+.theme-label{color:#9ca3af;font-size:11px;}
+.logout-btn{color:#f87171;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;transition:background .15s;}
+.logout-btn:hover{background:rgba(239,68,68,.1);}
+
+/* ===== TOPBAR MOBILE ===== */
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--sidebar-bg);z-index:900;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+.topbar-logo{color:#fff;font-size:18px;font-weight:800;}
+.topbar-logo span{color:var(--accent);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.hamburger{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:#d1d5db;border-radius:2px;transition:all .3s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.topbar-theme{background:none;border:none;cursor:pointer;font-size:18px;line-height:1;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;}
+.sidebar-overlay.show{display:block;}
+
+/* ===== MAIN ===== */
+.main{flex:1;overflow-y:auto;transition:background .3s;display:flex;flex-direction:column;}
+.main-header{padding:20px 28px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.main-search{position:relative;width:260px;}
+.main-search input{width:100%;padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;background:var(--white);color:var(--text);transition:border-color .2s;direction:rtl;}
+.main-search input:focus{outline:none;border-color:var(--accent);}
+.main-search .s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none;}
+.main-actions{display:flex;align-items:center;gap:10px;}
+.notif-btn{position:relative;background:var(--white);border:1.5px solid var(--border);width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:border-color .2s;}
+.notif-btn:hover{border-color:var(--accent);}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--white);}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--border);padding:5px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text);}
+.user-chip .avatar{width:28px;height:28px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;}
+.main-content{padding:20px 28px 28px;flex:1;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:22px;display:flex;align-items:center;gap:10px;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.page-header .page-title{margin:0;}
+
+/* ===== BUTTONS ===== */
+.add-btn{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 2px 8px rgba(124,58,237,.3);transition:all .15s;}
+.add-btn:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,58,237,.35);}
+.btn-cancel{background:var(--bg);color:var(--text);border:1.5px solid var(--border);padding:9px 18px;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;}
+.btn-cancel:hover{border-color:var(--accent);color:var(--accent);}
+.btn-save{background:var(--accent);color:#fff;border:none;padding:9px 22px;border-radius:9px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:700;}
+.btn-save:hover{background:var(--accent2);}
+.btn-delete{background:#fee2e2;color:var(--red);border:none;padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;transition:background .15s;}
+.btn-delete:hover{background:#fca5a5;}
+body.dark .btn-delete{background:#3b1f1f;color:#fca5a5;}
+body.dark .btn-delete:hover{background:#4b1f1f;}
+.btn-pdf{background:#dbeafe;color:#1d4ed8;border:none;padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;margin-right:4px;font-weight:600;}
+body.dark .btn-pdf{background:#1e3a5f;color:#93c5fd;}
+.btn-report{background:#d1fae5;color:#065f46;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;}
+body.dark .btn-report{background:#064e3b;color:#6ee7b7;}
+
+/* ===== TABLE ===== */
+.table-card{background:var(--white);border-radius:14px;box-shadow:0 1px 6px var(--shadow);overflow:hidden;transition:background .3s;}
+.table-search{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.table-search input{flex:1;padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--input-bg);color:var(--text);direction:rtl;}
+.table-search input:focus{outline:none;border-color:var(--accent);}
+.table-header-row{display:flex;align-items:center;padding:11px 20px;border-bottom:2px solid var(--border);background:var(--table-header-bg);gap:8px;}
+.th{flex:1;font-size:11.5px;font-weight:700;color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.02em;}
+.table-row{display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);gap:8px;transition:background .1s;}
+.table-row:last-child{border:none;}
+.table-row:hover{background:var(--table-row-hover);}
+.td{flex:1;font-size:13px;color:var(--text);text-align:right;}
+.accent-bar{flex:0 0 4px;min-width:4px;max-width:4px;height:28px;background:var(--accent);border-radius:4px;}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px;color:var(--muted);}
+.empty-icon{font-size:52px;margin-bottom:12px;opacity:.6;}
+.empty-text{font-size:14px;font-weight:600;}
+.empty-sub{font-size:12px;color:#9ca3af;margin-top:4px;}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-green{background:#d1fae5;color:#065f46;}
+.badge-yellow{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;}
+.badge-blue{background:#dbeafe;color:#1e40af;}
+body.dark .badge-green{background:#064e3b;color:#6ee7b7;}
+body.dark .badge-yellow{background:#451a03;color:#fcd34d;}
+body.dark .badge-red{background:#450a0a;color:#fca5a5;}
+body.dark .badge-blue{background:#1e3a5f;color:#93c5fd;}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:16px;padding:28px 32px;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.35);transition:background .3s;}
+.modal-title{font-size:18px;font-weight:800;color:var(--text);margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid var(--border);}
+.form-row{margin-bottom:16px;}
+.form-label{display:block;font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:.01em;}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;color:var(--text);background:var(--input-bg);direction:rtl;transition:border-color .15s,background .3s,color .3s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);background:var(--white);}
+.form-input.error{border-color:var(--red);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);}
+.input-err-msg{font-size:11px;color:var(--red);margin-top:3px;display:none;}
+
+/* ===== STAT CARDS ===== */
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+.stat-card{background:var(--white);border-radius:14px;padding:18px 20px;box-shadow:0 1px 6px var(--shadow);transition:background .3s,transform .2s;cursor:default;border-top:4px solid;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px var(--shadow-md);}
+.stat-card.blue{border-color:var(--blue);}
+.stat-card.green{border-color:var(--green);}
+.stat-card.red{border-color:var(--red);}
+.stat-card.purple{border-color:var(--accent);}
+.stat-card.orange{border-color:var(--orange);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.stat-card.blue .stat-icon{background:#dbeafe;}
+.stat-card.green .stat-icon{background:#d1fae5;}
+.stat-card.red .stat-icon{background:#fee2e2;}
+.stat-card.purple .stat-icon{background:#ede9fe;}
+.stat-card.orange .stat-icon{background:#ffedd5;}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600;}
+.stat-value{font-size:26px;font-weight:800;color:var(--text);line-height:1;}
+.stat-card.red .stat-value{color:var(--red);}
+.stat-card.purple .stat-value{color:var(--accent);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;}
+
+/* ===== DASHBOARD GRID ===== */
+.dash-row{display:grid;gap:16px;margin-bottom:16px;}
+.dash-row-2{grid-template-columns:1fr 1fr;}
+.dash-row-3{grid-template-columns:2fr 1fr;}
+.card{background:var(--white);border-radius:14px;padding:20px;box-shadow:0 1px 6px var(--shadow);transition:background .3s;}
+.card-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title .ct-icon{background:var(--accent-light);border-radius:7px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+
+/* ===== CHARTS ===== */
+.chart-container{position:relative;width:100%;}
+.chart-container.h-200{height:200px;}
+.chart-container.h-220{height:220px;}
+.chart-container.h-180{height:180px;}
+.chart-legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;}
+.chart-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);}
+.chart-legend-dot{width:10px;height:10px;border-radius:50%;}
+/* CSS fallback bars for active production */
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:10px;}
+.chart-bar-css{flex:1;border-radius:5px 5px 0 0;background:var(--accent);opacity:0.8;min-width:24px;transition:height .3s;position:relative;cursor:pointer;}
+.chart-bar-css:hover{opacity:1;}
+.chart-bar-css .bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;}
+.chart-bar-css .bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text);white-space:nowrap;font-weight:700;}
+.chart-section{margin-bottom:20px;padding-bottom:30px;}
+
+/* ===== ALERT ===== */
+.alert-box{background:var(--alert-box-bg);border:1.5px solid var(--alert-border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.alert-count{font-size:24px;font-weight:800;color:var(--red);}
+.alert-text{text-align:right;}
+.alert-text .title{color:var(--red);font-weight:700;font-size:13px;}
+.alert-text .sub{color:var(--muted);font-size:11px;}
+.alert-icon-box{background:rgba(239,68,68,.1);border-radius:10px;padding:10px;font-size:20px;}
+.more-info{background:var(--more-info-bg);border-radius:9px;padding:10px 14px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;transition:background .15s;}
+.more-info:hover{background:var(--accent-light);color:var(--accent);}
+.data-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.data-row:last-child{border:none;}
+.data-row-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+.data-badge{background:var(--accent-light);color:var(--accent);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700;}
+
+/* ===== SALES PAGE ===== */
+.sales-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.sales-sum-card{background:var(--white);border-radius:12px;padding:16px;box-shadow:0 1px 6px var(--shadow);}
+.sales-sum-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.sales-sum-val{font-size:22px;font-weight:800;color:var(--accent);}
+
+/* ===== ATTENDANCE ===== */
+.att-grid-container{background:var(--white);border-radius:14px;box-shadow:0 1px 6px var(--shadow);overflow:auto;}
+.att-grid-table{border-collapse:collapse;width:100%;min-width:900px;}
+.att-grid-table th,.att-grid-table td{border:1px solid var(--border);padding:6px 8px;font-size:12px;text-align:center;white-space:nowrap;}
+.att-grid-table th{background:var(--table-header-bg);color:var(--muted);font-weight:700;}
+.att-grid-table td.emp-name{text-align:right;font-weight:700;color:var(--text);min-width:130px;padding:6px 12px;position:sticky;right:0;background:var(--white);z-index:1;}
+body.dark .att-grid-table td.emp-name{background:var(--white);}
+.att-cell{cursor:pointer;user-select:none;min-width:32px;height:32px;font-weight:700;font-size:13px;transition:background .15s;}
+.att-cell.P{background:#d1fae5;color:#065f46;}
+.att-cell.A{background:#fee2e2;color:#991b1b;}
+.att-cell.V{background:#dbeafe;color:#1e40af;}
+.att-cell.J{background:#fef9c3;color:#854d0e;}
+.att-cell.empty{color:var(--muted);}
+.att-cell.blocked{background:repeating-linear-gradient(45deg,#f1f1f1,#f1f1f1 3px,#e0e0e0 3px,#e0e0e0 6px);color:#b0b0b0;cursor:not-allowed;font-size:16px;}
+body.dark .att-cell.blocked{background:repeating-linear-gradient(45deg,#1f2937,#1f2937 3px,#374151 3px,#374151 6px);color:#4b5563;}
+body.dark .att-cell.P{background:#064e3b;color:#6ee7b7;}
+body.dark .att-cell.A{background:#450a0a;color:#fca5a5;}
+body.dark .att-cell.V{background:#1e3a5f;color:#93c5fd;}
+body.dark .att-cell.J{background:#451a03;color:#fcd34d;}
+/* Notification panel */
+.notif-item{padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px;display:flex;gap:8px;align-items:flex-start;}
+.notif-item:last-child{border:none;}
+.notif-item .ni-icon{font-size:16px;flex-shrink:0;}
+.notif-item .ni-text{flex:1;color:var(--text);}
+.notif-item .ni-time{font-size:10px;color:var(--muted);white-space:nowrap;}
+.att-legend{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+.att-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);}
+.att-legend-dot{width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.att-month-nav{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.att-month-nav button{background:var(--accent);color:#fff;border:none;padding:5px 14px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:13px;}
+.att-month-label{font-size:15px;font-weight:800;color:var(--text);}
+.att-summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.att-sum-box{background:var(--more-info-bg);border-radius:9px;padding:8px 16px;font-size:13px;color:var(--text);}
+.att-sum-box span{font-weight:700;}
+
+/* ===== ACTIVE PRODUCTION ===== */
+.prod-activity-table{width:100%;border-collapse:collapse;}
+.prod-activity-table th,.prod-activity-table td{border:1px solid var(--border);padding:8px 12px;font-size:13px;text-align:right;}
+.prod-activity-table th{background:var(--table-header-bg);color:var(--muted);font-weight:700;}
+.prod-activity-table input[type="number"]{width:80px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);font-size:12px;text-align:center;}
+.prod-activity-table input[type="date"]{padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);font-size:12px;}
+
+/* ===== CUSTOMER ORDER ITEMS ===== */
+.type-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.type-tab{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid var(--border);background:var(--bg);color:var(--muted);transition:all .15s;}
+.type-tab.active{border-color:var(--accent);background:var(--accent);color:#fff;}
+.order-items-section{margin-top:16px;border-top:1px solid var(--border);padding-top:16px;}
+.order-item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.order-item-row select,.order-item-row input{flex:1;padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;background:var(--input-bg);color:var(--text);}
+.order-item-row button{padding:5px 10px;border-radius:7px;border:none;cursor:pointer;font-size:14px;}
+.btn-remove-item{background:#fee2e2;color:var(--red);}
+body.dark .btn-remove-item{background:#3b1f1f;}
+
+/* ===== FOOTER ===== */
+.main-footer{padding:12px 28px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);flex-shrink:0;}
+.footer-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-left:6px;}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:1100px){
+  .stat-cards{grid-template-columns:repeat(2,1fr);}
+  .dash-row-3{grid-template-columns:1fr;}
+  .main-search{width:180px;}
+}
+@media (max-width:900px){
+  .dash-row-2{grid-template-columns:1fr;}
+  .sales-summary{grid-template-columns:1fr 1fr;}
+  .main-content{padding:16px 18px 24px;}
+  .main-header{padding:14px 18px 0;}
+  .main-footer{padding:10px 18px;}
+  .form-grid-3{grid-template-columns:1fr 1fr;}
+  .main-search{display:none;}
+}
+@media (max-width:640px){
+  .topbar{display:flex;}
+  body{flex-direction:column;height:auto;overflow:auto;}
+  .sidebar{position:fixed;top:0;right:-265px;width:265px;height:100vh;z-index:850;transition:right .3s ease;overflow-y:auto;}
+  .sidebar.mobile-open{right:0;}
+  .main{flex:none;width:100%;min-height:100vh;overflow-y:auto;}
+  .main-header{padding:calc(var(--topbar-h) + 12px) 14px 0;display:none;}
+  .main-content{padding:calc(var(--topbar-h) + 10px) 12px 24px;}
+  .stat-cards{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+  .stat-card{padding:12px 14px;}
+  .stat-value{font-size:21px;}
+  .stat-label{font-size:11px;}
+  .page-header{flex-direction:column;align-items:flex-start;gap:10px;}
+  .add-btn{width:100%;justify-content:center;}
+  .page-title{font-size:18px;margin-bottom:14px;}
+  .table-header-row{display:none;}
+  .table-row{flex-direction:column;align-items:flex-start;padding:14px 16px;gap:6px;position:relative;}
+  .accent-bar{position:absolute;top:0;right:0;width:100%;height:3px;max-width:100%;min-width:0;border-radius:0;}
+  .td{width:100%;font-size:13px;text-align:right;padding:2px 0;border-bottom:none;}
+  .td[data-label]:before{content:attr(data-label) ': ';font-weight:700;color:var(--muted);font-size:11px;}
+  .modal-overlay{align-items:flex-end;}
+  .modal{width:100%;max-width:100%;border-radius:18px 18px 0 0;padding:20px 18px 30px;max-height:88vh;}
+  .form-grid{grid-template-columns:1fr;gap:0;}
+  .form-grid-3{grid-template-columns:1fr;}
+  .modal-actions{flex-direction:column;}
+  .btn-save,.btn-cancel{width:100%;text-align:center;justify-content:center;}
+  .sales-summary{grid-template-columns:1fr;}
+  .main-footer{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- MOBILE TOPBAR -->
+<div class="topbar">
+  <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+  <div class="topbar-logo">Orlit<span>ERP</span></div>
+  <div class="topbar-right"><button class="topbar-theme" onclick="toggleThemeBtn()" id="topbar-theme-btn">🌙</button></div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="main-sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">📊</div>
+    Orlit<span>ERP</span>
+  </div>
+  <div class="sidebar-user">
+    <strong>المدير العام</strong><br>
+    <span class="role">admin</span>
+  </div>
+
+  <div class="nav-divider">الرئيسية</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this);closeSidebar()"><span class="icon">🏠</span><span>لوحة التحكم</span></div>
+
+  <div class="nav-divider">إدارة الأعمال</div>
+  <div class="nav-item" onclick="showPage('suppliers',this);closeSidebar()"><span class="icon">🏢</span><span>الموردون</span></div>
+  <div class="nav-item" onclick="showPage('customers',this);closeSidebar()"><span class="icon">👥</span><span>العملاء</span></div>
+  <div class="nav-item" onclick="showPage('sales',this);closeSidebar()"><span class="icon">💹</span><span>المبيعات</span></div>
+  <div class="nav-item" onclick="showPage('purchases',this);closeSidebar()"><span class="icon">🛒</span><span>المشتريات</span></div>
+  <div class="nav-item" onclick="showPage('invoices',this);closeSidebar()"><span class="icon">💰</span><span>الفواتير</span></div>
+
+  <div class="nav-divider">المخزون والإنتاج</div>
+  <div class="nav-item" onclick="showPage('materials',this);closeSidebar()"><span class="icon">📦</span><span>المواد</span></div>
+  <div class="nav-item" onclick="showPage('products',this);closeSidebar()"><span class="icon">🏷️</span><span>المنتجات</span></div>
+  <div class="nav-item" onclick="showPage('inventory',this);closeSidebar()"><span class="icon">✅</span><span>مستويات المخزون</span></div>
+  <div class="nav-item" onclick="showPage('stockmovements',this);closeSidebar()"><span class="icon">🔄</span><span>حركات المخزون</span></div>
+  <div class="nav-item" onclick="showPage('manufacturing',this);closeSidebar()"><span class="icon">⚙️</span><span>التصنيع</span></div>
+
+  <div class="nav-divider">الموارد البشرية</div>
+  <div class="nav-item" onclick="showPage('employees',this);closeSidebar()"><span class="icon">👔</span><span>الموظفون</span></div>
+  <div class="nav-item" onclick="showPage('attendance',this);closeSidebar()"><span class="icon">📅</span><span>الحضور</span></div>
+  <div class="nav-item" onclick="showPage('payroll',this);closeSidebar()"><span class="icon">💵</span><span>الأجور</span></div>
+
+  <div class="sidebar-bottom">
+    <div class="theme-toggle">
+      <label class="theme-switch"><input type="checkbox" id="theme-checkbox" onchange="toggleTheme(this)"><span class="theme-slider"></span></label>
+      <span class="theme-label" id="theme-label">🌙 الوضع الليلي</span>
+    </div>
+    <div class="lang-btns">
+      <button class="lang-btn active" onclick="setLang('ar',this)">AR</button>
+      <button class="lang-btn" onclick="setLang('fr',this)">FR</button>
+      <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+    </div>
+    <div class="logout-btn">🚪 تسجيل الخروج</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="main-header">
+    <div class="main-search">
+      <input type="text" placeholder="بحث سريع..." id="global-search" oninput="globalSearch(this.value)">
+      <span class="s-icon">🔍</span>
+    </div>
+    <div class="main-actions" style="position:relative">
+      <div class="notif-btn" id="notif-btn" onclick="toggleNotifPanel()" title="التنبيهات" style="position:relative">
+        🔔
+        <span id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--white)">0</span>
+      </div>
+      <!-- Notification Panel -->
+      <div id="notif-panel" style="display:none;position:absolute;top:54px;left:16px;right:16px;max-width:340px;background:var(--white);border:1.5px solid var(--border);border-radius:14px;box-shadow:0 8px 32px var(--shadow-md);z-index:500;overflow:hidden">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-weight:800;font-size:14px">🔔 الإشعارات</span>
+          <button onclick="clearNotifs()" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-weight:700">مسح الكل</button>
+        </div>
+        <div id="notif-list" style="max-height:280px;overflow-y:auto;padding:8px 0">
+          <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">لا توجد إشعارات</div>
+        </div>
+      </div>
+      <div class="user-chip"><div class="avatar">م</div><span>المدير</span></div>
+    </div>
+  </div>
+
+  <div class="main-content">
+
+    <!-- =================== DASHBOARD =================== -->
+    <div id="dashboard" class="page active">
+      <div class="page-title">🏠 لوحة التحكم</div>
+
+      <!-- KPI Cards -->
+      <div class="stat-cards">
+        <div class="stat-card blue">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">إجمالي المبيعات</div>
+              <div class="stat-value" id="dash-sales">0 دج</div>
+            </div>
+            <div class="stat-icon">💹</div>
+          </div>
+          <div class="stat-sub" id="dash-sales-sub">0 صفقة مسجّلة</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">إجمالي المشتريات</div>
+              <div class="stat-value" id="dash-purchases">0 دج</div>
+            </div>
+            <div class="stat-icon">🛒</div>
+          </div>
+          <div class="stat-sub" id="dash-purch-sub">0 عملية شراء</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">الفواتير المعلقة</div>
+              <div class="stat-value" id="dash-invoices">0</div>
+            </div>
+            <div class="stat-icon">⏳</div>
+          </div>
+          <div class="stat-sub" id="dash-inv-sub">بحاجة للمتابعة</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">الإنتاج النشط</div>
+              <div class="stat-value" id="dash-production">0</div>
+            </div>
+            <div class="stat-icon">⚙️</div>
+          </div>
+          <div class="stat-sub" id="dash-prod-sub">أمر تصنيع جارٍ</div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1: Bar (أعمدة) + Donut (دائرة نسبية) -->
+      <div class="dash-row dash-row-3">
+        <div class="card">
+          <div class="card-title"><div class="ct-icon">📊</div> أعلى المنتجات مبيعاً (دج)</div>
+          <div class="chart-container h-200">
+            <canvas id="canvas-dash-bar"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="ct-icon">🥧</div> توزيع حالة المخزون</div>
+          <div class="chart-container h-180" style="display:flex;align-items:center;justify-content:center;">
+            <canvas id="canvas-donut"></canvas>
+          </div>
+          <div class="chart-legend" id="donut-legend"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Alerts + Data + Sales vs Purchases Bar -->
+      <div class="dash-row dash-row-2">
+        <div class="card">
+          <div class="card-title"><div class="ct-icon">⚠️</div> تنبيهات المخزون</div>
+          <div class="alert-box">
+            <span class="alert-count" id="dash-lowstock">0</span>
+            <div class="alert-text"><div class="title">مواد قليلة المخزون أو نفدت</div><div class="sub">يحتاج إعادة طلب عاجل</div></div>
+            <div class="alert-icon-box">⚠️</div>
+          </div>
+          <div class="more-info" onclick="showPage('inventory',document.querySelector('.nav-item:nth-child(12))'))">← عرض المخزون</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="ct-icon">📋</div> نظرة عامة</div>
+          <div class="data-row"><div class="data-badge" id="cnt-customers">0</div><div class="data-row-label">👥 العملاء</div></div>
+          <div class="data-row"><div class="data-badge" id="cnt-suppliers">0</div><div class="data-row-label">🏢 الموردون</div></div>
+          <div class="data-row"><div class="data-badge" id="cnt-materials">0</div><div class="data-row-label">📦 المواد</div></div>
+          <div class="data-row"><div class="data-badge" id="cnt-employees">0</div><div class="data-row-label">👔 الموظفون</div></div>
+        </div>
+      </div>
+
+      <!-- Row 3: Profit line chart -->
+      <div class="card">
+        <div class="card-title"><div class="ct-icon">📈</div> مقارنة المبيعات والمشتريات — أعلى 6 أصناف</div>
+        <div class="chart-container h-220">
+          <canvas id="canvas-compare-bar"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== SUPPLIERS =================== -->
+    <div id="suppliers" class="page">
+      <div class="page-header">
+        <div class="page-title">🏢 الموردون</div>
+        <button class="add-btn" onclick="openModal('modal-supplier')">+ إضافة مورد</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في الموردين..." oninput="filterTable('suppliers-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">اسم الشركة</div><div class="th">جهة الاتصال</div><div class="th">البريد الإلكتروني</div><div class="th">الهاتف</div><div class="th">الإجراءات</div></div>
+        <div id="suppliers-body"><div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-text">لا توجد بيانات</div><div class="empty-sub">أضف أول مورد للبدء</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== CUSTOMERS =================== -->
+    <div id="customers" class="page">
+      <div class="page-header">
+        <div class="page-title">👥 العملاء</div>
+        <button class="add-btn" onclick="openModal('modal-customer')">+ إضافة عميل</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في العملاء..." oninput="filterTable('customers-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">الاسم / الشركة</div><div class="th">النوع</div><div class="th">الهاتف</div><div class="th">العنوان</div><div class="th">الإجراءات</div></div>
+        <div id="customers-body"><div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">لم يتم العثور على عملاء</div><div class="empty-sub">أضف عميلك الأول للبدء!</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== MATERIALS =================== -->
+    <div id="materials" class="page">
+      <div class="page-header">
+        <div class="page-title">📦 المواد</div>
+        <button class="add-btn" onclick="openModal('modal-material')">+ إضافة مادة</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في المواد..." oninput="filterTable('materials-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">رمز المادة</div><div class="th">اسم المادة</div><div class="th">الفئة</div><div class="th">الوحدة</div><div class="th">الإجراءات</div></div>
+        <div id="materials-body"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== PRODUCTS =================== -->
+    <div id="products" class="page">
+      <div class="page-header">
+        <div class="page-title">🏷️ المنتجات</div>
+        <button class="add-btn" onclick="openModal('modal-product')">+ إضافة منتج</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في المنتجات..." oninput="filterTable('products-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">اسم المنتج</div><div class="th">الفئة</div><div class="th">السعر</div><div class="th">تكلفة الإنتاج</div><div class="th">الوحدة</div><div class="th">الإجراءات</div></div>
+        <div id="products-body"><div class="empty-state"><div class="empty-icon">🏷️</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== SALES =================== -->
+    <div id="sales" class="page">
+      <div class="page-header">
+        <div class="page-title">💹 المبيعات</div>
+        <button class="add-btn" onclick="openSaleModal()">+ تسجيل مبيعة</button>
+      </div>
+      <div class="sales-summary">
+        <div class="sales-sum-card"><div class="sales-sum-label">إجمالي المبيعات</div><div class="sales-sum-val" id="sales-total-val">0 دج</div></div>
+        <div class="sales-sum-card"><div class="sales-sum-label">هامش الربح الإجمالي</div><div class="sales-sum-val" id="sales-profit-val" style="color:var(--green)">0 دج</div></div>
+        <div class="sales-sum-card"><div class="sales-sum-label">عدد الصفقات</div><div class="sales-sum-val" id="sales-count-val">0</div></div>
+      </div>
+      <!-- Sales Chart.js Bar -->
+      <div class="card chart-section">
+        <div class="card-title"><div class="ct-icon">📊</div> أكثر المنتجات مبيعاً (بالكمية)</div>
+        <div class="chart-container h-200">
+          <canvas id="canvas-sales-bar"></canvas>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في المبيعات..." oninput="filterTable('sales-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">المنتج</div><div class="th">العميل</div><div class="th">الكمية</div><div class="th">السعر/قطعة</div><div class="th">الإجمالي</div><div class="th">هامش الربح</div><div class="th">التاريخ</div><div class="th">الإجراءات</div></div>
+        <div id="sales-body"><div class="empty-state"><div class="empty-icon">💹</div><div class="empty-text">لا توجد مبيعات</div><div class="empty-sub">أضف منتجات أولاً</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== PURCHASES =================== -->
+    <div id="purchases" class="page">
+      <div class="page-header">
+        <div class="page-title">🛒 المشتريات</div>
+        <button class="add-btn" onclick="openPurchaseModal()">+ تسجيل مشتريات</button>
+      </div>
+      <div class="sales-summary">
+        <div class="sales-sum-card"><div class="sales-sum-label">إجمالي المشتريات</div><div class="sales-sum-val" id="purch-total-val">0 دج</div></div>
+        <div class="sales-sum-card"><div class="sales-sum-label">عدد العمليات</div><div class="sales-sum-val" id="purch-count-val">0</div></div>
+        <div class="sales-sum-card"><div class="sales-sum-label">إجمالي النقل</div><div class="sales-sum-val" id="purch-transport-val" style="color:var(--red)">0 دج</div></div>
+      </div>
+      <!-- Purchases Bar Chart -->
+      <div class="card chart-section">
+        <div class="card-title"><div class="ct-icon">📦</div> المشتريات حسب المادة (إجمالي التكلفة)</div>
+        <div class="chart-container h-200">
+          <canvas id="canvas-purch-bar"></canvas>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في المشتريات..." oninput="filterTable('purchases-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">المادة</div><div class="th">الكمية</div><div class="th">سعر الشراء</div><div class="th">سعر النقل</div><div class="th">إجمالي التكلفة</div><div class="th">التاريخ</div><div class="th">الإجراءات</div></div>
+        <div id="purchases-body"><div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-text">لا توجد مشتريات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== EMPLOYEES =================== -->
+    <div id="employees" class="page">
+      <div class="page-header">
+        <div class="page-title">👔 الموظفون</div>
+        <button class="add-btn" onclick="openModal('modal-employee')">+ إضافة موظف</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في الموظفين..." oninput="filterTable('employees-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">ID</div><div class="th">الاسم الكامل</div><div class="th">المنصب</div><div class="th">القسم</div><div class="th">الهاتف</div><div class="th">الإجراءات</div></div>
+        <div id="employees-body"><div class="empty-state"><div class="empty-icon">👔</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== ATTENDANCE =================== -->
+    <div id="attendance" class="page">
+      <div class="page-header">
+        <div class="page-title">📅 الحضور</div>
+        <button class="btn-report" onclick="exportAttReport()">📄 تصدير تقرير</button>
+      </div>
+      <div class="att-legend">
+        <div class="att-legend-item"><div class="att-legend-dot P" style="background:#d1fae5;color:#065f46">P</div> حاضر</div>
+        <div class="att-legend-item"><div class="att-legend-dot A" style="background:#fee2e2;color:#991b1b">A</div> غائب</div>
+        <div class="att-legend-item"><div class="att-legend-dot V" style="background:#dbeafe;color:#1e40af">V</div> عطلة</div>
+        <div class="att-legend-item"><div class="att-legend-dot J" style="background:#fef9c3;color:#854d0e">J</div> غياب مبرر</div>
+      </div>
+      <div class="att-month-nav">
+        <button onclick="changeAttMonth(-1)">◀</button>
+        <span class="att-month-label" id="att-month-label"></span>
+        <button onclick="changeAttMonth(1)">▶</button>
+      </div>
+      <div class="att-grid-container">
+        <table class="att-grid-table" id="att-grid-table"></table>
+      </div>
+      <div class="att-summary" id="att-summary"></div>
+    </div>
+
+    <!-- =================== PAYROLL =================== -->
+    <div id="payroll" class="page">
+      <div class="page-header">
+        <div class="page-title">💵 الأجور</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select class="form-select" id="pay-year-sel" style="width:120px" onchange="renderPayroll()"></select>
+          <button class="add-btn" onclick="openPayrollSettings()">⚙️ إعدادات الأجور</button>
+        </div>
+      </div>
+      <!-- Summary cards -->
+      <div class="stat-cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+        <div class="stat-card green">
+          <div class="stat-top"><div><div class="stat-label">إجمالي الأجور المدفوعة (الشهر)</div><div class="stat-value" id="pay-total-month">0 دج</div></div><div class="stat-icon">💰</div></div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-top"><div><div class="stat-label">عدد الموظفين</div><div class="stat-value" id="pay-emp-count">0</div></div><div class="stat-icon">👔</div></div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-top"><div><div class="stat-label">الشهر المحدد</div><div class="stat-value" id="pay-sel-month-label">—</div></div><div class="stat-icon">📅</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+        <select class="form-select" id="pay-month-sel" style="width:150px" onchange="renderPayroll()"></select>
+        <button class="btn-report" onclick="calcAllPayroll()">🔄 احتساب أجور الشهر</button>
+        <button class="btn-pdf" onclick="exportPayrollReport()">📄 تقرير الأجور</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header-row">
+          <div class="accent-bar"></div>
+          <div class="th">ID</div>
+          <div class="th">الموظف</div>
+          <div class="th">الأجر اليومي</div>
+          <div class="th">أيام الحضور</div>
+          <div class="th">أيام الغياب</div>
+          <div class="th">أجر الغياب</div>
+          <div class="th">مكافأة</div>
+          <div class="th">خصم</div>
+          <div class="th">صافي الأجر</div>
+          <div class="th">إجراءات</div>
+        </div>
+        <div id="payroll-body"><div class="empty-state"><div class="empty-icon">💵</div><div class="empty-text">لا توجد بيانات أجور</div><div class="empty-sub">أضف موظفين وعيّن الأجور من إعدادات الأجور</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== INVENTORY =================== -->
+    <div id="inventory" class="page">
+      <div class="page-header">
+        <div class="page-title">✅ مستويات المخزون</div>
+        <button class="add-btn" onclick="openModal('modal-inventory')">+ إضافة مستوى</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في المخزون..." oninput="filterTable('inventory-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">الصنف</div><div class="th">الكمية المتوفرة</div><div class="th">الكمية المتاحة</div><div class="th">نقطة إعادة الطلب</div><div class="th">الحالة</div><div class="th">الإجراءات</div></div>
+        <div id="inventory-body"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== STOCK MOVEMENTS =================== -->
+    <div id="stockmovements" class="page">
+      <div class="page-header">
+        <div class="page-title">🔄 حركات المخزون</div>
+        <button class="add-btn" onclick="openModal('modal-stock')">+ تسجيل حركة</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في الحركات..." oninput="filterTable('stockmovements-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">الصنف</div><div class="th">نوع الحركة</div><div class="th">الكمية</div><div class="th">التاريخ</div><div class="th">الإجراءات</div></div>
+        <div id="stockmovements-body"><div class="empty-state"><div class="empty-icon">🔄</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== INVOICES =================== -->
+    <div id="invoices" class="page">
+      <div class="page-header">
+        <div class="page-title">💰 الفواتير</div>
+        <button class="add-btn" onclick="openModal('modal-invoice')">+ إنشاء فاتورة</button>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في الفواتير..." oninput="filterTable('invoices-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">رقم الفاتورة</div><div class="th">رقم الطلب</div><div class="th">المبلغ الإجمالي</div><div class="th">الحالة</div><div class="th">تاريخ الاستحقاق</div><div class="th">الإجراءات</div></div>
+        <div id="invoices-body"><div class="empty-state"><div class="empty-icon">💰</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+    <!-- =================== MANUFACTURING =================== -->
+    <div id="manufacturing" class="page">
+      <div class="page-header">
+        <div class="page-title">⚙️ التصنيع</div>
+        <button class="add-btn" onclick="openModal('modal-manufacturing')">+ إنشاء أمر</button>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title"><div class="ct-icon">🔥</div> تتبع الإنتاج النشط</div>
+        <div id="active-prod-section"><p style="color:var(--muted);font-size:13px">أضف منتجات في قسم المبيعات لتتبع نشاط الإنتاج.</p></div>
+      </div>
+      <div class="table-card">
+        <div class="table-search"><input type="text" placeholder="بحث في التصنيع..." oninput="filterTable('manufacturing-body',this.value)"><span>🔍</span></div>
+        <div class="table-header-row"><div class="accent-bar"></div><div class="th">رقم الأمر</div><div class="th">المنتج</div><div class="th">الكمية</div><div class="th">الحالة</div><div class="th">تاريخ البداية</div><div class="th">الإجراءات</div></div>
+        <div id="manufacturing-body"><div class="empty-state"><div class="empty-icon">⚙️</div><div class="empty-text">لا توجد بيانات</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- end .main-content -->
+
+  <div class="main-footer">
+    <div><span class="footer-dot"></span> OrlitERP v2.0 — نظام إدارة المؤسسات</div>
+    <div id="footer-date"></div>
+    <div>جميع الحقوق محفوظة &copy; 2025</div>
+  </div>
+</div><!-- end .main -->
+
+
+<!-- ============================= MODALS ============================= -->
+
+<!-- SUPPLIER -->
+<div id="modal-supplier" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">🏢 إضافة مورد جديد</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">اسم الشركة *</label><input class="form-input" id="sup-name" placeholder="مثال: شركة الأمل"></div>
+      <div class="form-row"><label class="form-label">جهة الاتصال</label><input class="form-input" id="sup-contact" placeholder="الاسم الكامل"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="sup-email" placeholder="email@example.com"><div class="input-err-msg" id="sup-email-err">البريد الإلكتروني غير صحيح</div></div>
+      <div class="form-row"><label class="form-label">رقم الهاتف</label><input class="form-input" id="sup-phone" placeholder="+213..." maxlength="15"><div class="input-err-msg" id="sup-phone-err">رقم الهاتف غير صحيح</div></div>
+    </div>
+    <div class="form-row"><label class="form-label">العنوان</label><input class="form-input" id="sup-address" placeholder="العنوان الكامل"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveSupplier()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-supplier')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER -->
+<div id="modal-customer" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">👥 إضافة عميل جديد</div>
+    <div class="form-row">
+      <label class="form-label">نوع العميل *</label>
+      <div class="type-tabs">
+        <div class="type-tab active" onclick="setCustomerType('شخص طبيعي',this)">👤 شخص طبيعي</div>
+        <div class="type-tab" onclick="setCustomerType('شركة',this)">🏢 شركة</div>
+        <div class="type-tab" onclick="setCustomerType('تاجر',this)">🏪 تاجر</div>
+      </div>
+      <input type="hidden" id="cus-type" value="شخص طبيعي">
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الاسم الكامل *</label><input class="form-input" id="cus-name" placeholder="الاسم الكامل"></div>
+      <div class="form-row"><label class="form-label">اسم الشركة</label><input class="form-input" id="cus-company" placeholder="اختياري"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">رقم الهاتف *</label><input class="form-input" id="cus-phone" placeholder="+213..." maxlength="15"><div class="input-err-msg" id="cus-phone-err">رقم الهاتف غير صحيح</div></div>
+      <div class="form-row"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="cus-email" placeholder="email@example.com"><div class="input-err-msg" id="cus-email-err">البريد الإلكتروني غير صحيح</div></div>
+    </div>
+    <div class="form-row"><label class="form-label">العنوان</label><input class="form-input" id="cus-address" placeholder="العنوان الكامل"></div>
+    <div class="order-items-section">
+      <div class="card-title" style="justify-content:flex-start;margin-bottom:12px">🛍️ المنتجات المطلوبة</div>
+      <div id="cus-order-items"></div>
+      <button class="add-btn" style="margin-top:8px;width:auto" onclick="addCustomerOrderItem()">+ إضافة منتج</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveCustomer()">💾 حفظ وإنشاء فاتورة PDF</button>
+      <button class="btn-cancel" onclick="closeModal('modal-customer')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATERIAL -->
+<div id="modal-material" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">📦 إضافة مادة جديدة</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">رمز المادة *</label><input class="form-input" id="mat-code" placeholder="MTL-001"></div>
+      <div class="form-row"><label class="form-label">اسم المادة *</label><input class="form-input" id="mat-name" placeholder="اسم المادة"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الفئة</label><input class="form-input" id="mat-cat" placeholder="مثال: خام، كيمياء..."></div>
+      <div class="form-row"><label class="form-label">الوحدة</label>
+        <select class="form-select" id="mat-unit"><option>كجم</option><option>قطعة</option><option>لتر</option><option>متر</option><option>صندوق</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">ملاحظات</label><textarea class="form-textarea" id="mat-notes" placeholder="معلومات إضافية..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveMaterial()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-material')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT -->
+<div id="modal-product" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">🏷️ إضافة منتج جديد</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">اسم المنتج *</label><input class="form-input" id="prod-name" placeholder="اسم المنتج"></div>
+      <div class="form-row"><label class="form-label">الفئة</label><input class="form-input" id="prod-cat" placeholder="الفئة"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">سعر البيع (دج) *</label><input class="form-input" id="prod-price" type="number" min="0" placeholder="0.00"></div>
+      <div class="form-row"><label class="form-label">تكلفة الإنتاج (دج)</label><input class="form-input" id="prod-cost" type="number" min="0" placeholder="0.00"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الوحدة</label><select class="form-select" id="prod-unit"><option>قطعة</option><option>كجم</option><option>لتر</option><option>متر</option></select></div>
+      <div class="form-row"><label class="form-label">الضمان (أشهر)</label><input class="form-input" id="prod-warranty" type="number" min="0" placeholder="0"></div>
+    </div>
+    <div class="form-row"><label class="form-label">الوصف</label><textarea class="form-textarea" id="prod-desc" placeholder="وصف المنتج..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveProduct()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-product')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALE -->
+<div id="modal-sale" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">💹 تسجيل مبيعة</div>
+    <div class="form-row"><label class="form-label">المنتج *</label>
+      <select class="form-select" id="sale-prod" onchange="onSaleProductChange()"><option value="">-- اختر منتجاً --</option></select>
+    </div>
+    <div class="form-row"><label class="form-label">العميل</label>
+      <select class="form-select" id="sale-cust"><option value="">-- اختر عميلاً --</option></select>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الكمية المباعة *</label><input class="form-input" id="sale-qty" type="number" min="1" placeholder="0" oninput="calcSaleTotals()"></div>
+      <div class="form-row"><label class="form-label">التاريخ</label><input class="form-input" id="sale-date" type="date"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">سعر القطعة (دج)</label><input class="form-input" id="sale-price" type="number" readonly placeholder="0"></div>
+      <div class="form-row"><label class="form-label">تكلفة القطعة (دج)</label><input class="form-input" id="sale-cost" type="number" readonly placeholder="0"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">إجمالي المبيعات (دج)</label><input class="form-input" id="sale-total" type="number" readonly placeholder="0"></div>
+      <div class="form-row"><label class="form-label">هامش الربح (دج)</label><input class="form-input" id="sale-margin" type="number" readonly placeholder="0"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveSale()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-sale')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- PURCHASE -->
+<div id="modal-purchase" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">🛒 تسجيل مشتريات</div>
+    <div class="form-row"><label class="form-label">المادة *</label>
+      <select class="form-select" id="purch-mat"><option value="">-- اختر مادة --</option></select>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الكمية *</label><input class="form-input" id="purch-qty" type="number" min="1" placeholder="0" oninput="calcPurchTotals()"></div>
+      <div class="form-row"><label class="form-label">التاريخ</label><input class="form-input" id="purch-date" type="date"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">سعر الشراء (دج) *</label><input class="form-input" id="purch-price" type="number" min="0" placeholder="0" oninput="calcPurchTotals()"></div>
+      <div class="form-row"><label class="form-label">سعر النقل (دج)</label><input class="form-input" id="purch-transport" type="number" min="0" placeholder="0" oninput="calcPurchTotals()"></div>
+    </div>
+    <div class="form-row"><label class="form-label">إجمالي التكلفة (دج)</label><input class="form-input" id="purch-total" type="number" readonly placeholder="0"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="savePurchase()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-purchase')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE -->
+<div id="modal-employee" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">👔 إضافة موظف جديد</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الاسم الأول *</label><input class="form-input" id="emp-fname" placeholder="الاسم الأول"></div>
+      <div class="form-row"><label class="form-label">اللقب *</label><input class="form-input" id="emp-lname" placeholder="اللقب"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">المنصب الوظيفي</label><input class="form-input" id="emp-role" placeholder="مثال: مدير، محاسب..."></div>
+      <div class="form-row"><label class="form-label">القسم</label><input class="form-input" id="emp-dept" placeholder="مثال: المبيعات، IT..."></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">البريد الإلكتروني</label><input class="form-input" id="emp-email" placeholder="email@example.com"><div class="input-err-msg" id="emp-email-err">البريد الإلكتروني غير صحيح</div></div>
+      <div class="form-row"><label class="form-label">رقم الهاتف</label><input class="form-input" id="emp-phone" placeholder="+213..." maxlength="15"><div class="input-err-msg" id="emp-phone-err">رقم الهاتف غير صحيح</div></div>
+    </div>
+    <div class="form-row"><label class="form-label">📅 تاريخ التوظيف *</label><input class="form-input" id="emp-hiredate" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveEmployee()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-employee')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="modal-inventory" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">✅ إضافة مستوى مخزون</div>
+    <div class="form-row"><label class="form-label">الصنف *</label><input class="form-input" id="inv-item" placeholder="اسم الصنف أو المادة"></div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الكمية المتوفرة *</label><input class="form-input" id="inv-qty" type="number" placeholder="0"></div>
+      <div class="form-row"><label class="form-label">الكمية المتاحة</label><input class="form-input" id="inv-avail" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">نقطة إعادة الطلب</label><input class="form-input" id="inv-reorder" type="number" placeholder="0"></div>
+      <div class="form-row"><label class="form-label">الحالة</label>
+        <select class="form-select" id="inv-status"><option value="متوفر">متوفر</option><option value="منخفض">منخفض</option><option value="نفد">نفد</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveInventory()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-inventory')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK MOVEMENT -->
+<div id="modal-stock" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">🔄 تسجيل حركة مخزون</div>
+    <div class="form-row"><label class="form-label">الصنف *</label><input class="form-input" id="stk-item" placeholder="اسم الصنف أو المادة"></div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">نوع الحركة *</label>
+        <select class="form-select" id="stk-type"><option value="وارد">وارد (دخول)</option><option value="صادر">صادر (خروج)</option><option value="تحويل">تحويل</option><option value="تسوية">تسوية</option></select>
+      </div>
+      <div class="form-row"><label class="form-label">الكمية *</label><input class="form-input" id="stk-qty" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-row"><label class="form-label">التاريخ *</label><input class="form-input" id="stk-date" type="date"></div>
+    <div class="form-row"><label class="form-label">ملاحظات</label><textarea class="form-textarea" id="stk-notes" placeholder="سبب الحركة..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveStock()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-stock')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE -->
+<div id="modal-invoice" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">💰 إنشاء فاتورة جديدة</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">رقم الفاتورة *</label><input class="form-input" id="inv2-num" placeholder="INV-001"></div>
+      <div class="form-row"><label class="form-label">رقم الطلب</label><input class="form-input" id="inv2-ord" placeholder="ORD-001"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">المبلغ الإجمالي *</label><input class="form-input" id="inv2-total" type="number" placeholder="0.00"></div>
+      <div class="form-row"><label class="form-label">الحالة</label>
+        <select class="form-select" id="inv2-status"><option value="معلقة">معلقة</option><option value="مدفوعة">مدفوعة</option><option value="متأخرة">متأخرة</option><option value="ملغاة">ملغاة</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">تاريخ الاستحقاق</label><input class="form-input" id="inv2-due" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveInvoice()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-invoice')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANUFACTURING -->
+<div id="modal-manufacturing" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">⚙️ إنشاء أمر تصنيع</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">رقم الأمر *</label><input class="form-input" id="mfg-num" placeholder="PRD-001"></div>
+      <div class="form-row"><label class="form-label">المنتج *</label>
+        <select class="form-select" id="mfg-prod"><option value="">-- اختر منتجاً --</option></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">الكمية *</label><input class="form-input" id="mfg-qty" type="number" placeholder="0"></div>
+      <div class="form-row"><label class="form-label">الحالة</label>
+        <select class="form-select" id="mfg-status"><option value="مخطط">مخطط</option><option value="جاري">جاري</option><option value="مكتمل">مكتمل</option><option value="متوقف">متوقف</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">تاريخ البداية *</label><input class="form-input" id="mfg-start" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveManufacturing()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-manufacturing')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ATTENDANCE REPORT -->
+<div id="modal-att-report" class="modal-overlay">
+  <div class="modal" style="width:660px">
+    <div class="modal-title" id="att-rep-title">📄 تقرير الحضور</div>
+    <div id="att-rep-content"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="printAttReport()">🖨️ طباعة</button>
+      <button class="btn-cancel" onclick="closeModal('modal-att-report')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PAYROLL SETTINGS -->
+<div id="modal-payroll-settings" class="modal-overlay">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-title">⚙️ إعدادات الأجور</div>
+    <div style="background:var(--more-info-bg);padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;color:var(--muted)">
+      حدد الأجر اليومي لكل موظف، وحالة الدفع في أيام الغياب والغياب المبرر.
+    </div>
+    <div id="payroll-settings-list"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="savePayrollSettings()">💾 حفظ الإعدادات</button>
+      <button class="btn-cancel" onclick="closeModal('modal-payroll-settings')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYROLL EDIT -->
+<div id="modal-payroll-edit" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">✏️ تعديل أجر الشهر</div>
+    <input type="hidden" id="pedit-empkey">
+    <input type="hidden" id="pedit-monthkey">
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">مكافأة إضافية (دج)</label><input class="form-input" id="pedit-bonus" type="number" min="0" placeholder="0"></div>
+      <div class="form-row"><label class="form-label">خصم (دج)</label><input class="form-input" id="pedit-deduction" type="number" min="0" placeholder="0"></div>
+    </div>
+    <div class="form-row"><label class="form-label">ملاحظة</label><input class="form-input" id="pedit-note" placeholder="سبب التعديل..."></div>
+    <div style="background:var(--more-info-bg);padding:10px;border-radius:8px;font-size:13px" id="pedit-preview"></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="savePayrollEdit()">💾 حفظ</button>
+      <button class="btn-cancel" onclick="closeModal('modal-payroll-edit')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= SCRIPTS ============================= -->
+<script>
+// =============================================================
+// DATABASE
+// =============================================================
+const db = {
+  suppliers:[
+    {name:'شركة الصحراء للمواد الخام',      contact:'براهيم قادر',    email:'brahimk@sahara-mat.dz',   phone:'0555 123 456', address:'شارع الاستقلال، وهران'},
+    {name:'مؤسسة النور للتوريد',             contact:'فاطمة بن علي',  email:'fnour@nour-supply.dz',    phone:'0561 234 567', address:'حي المرجانة، الجزائر العاصمة'},
+    {name:'SARL Techno Fournitures',          contact:'أحمد مزياني',   email:'contact@techno-f.dz',     phone:'0550 987 654', address:'المنطقة الصناعية، عنابة'},
+    {name:'مصنع الجزائر للكيمياء',           contact:'ياسين حمدي',    email:'yacine@algchem.dz',       phone:'0770 112 233', address:'طريق الولاية، قسنطينة'},
+    {name:'شركة المدينة للمعدات',             contact:'سميرة تلمساني', email:'s.tlemceni@madina-eq.dz', phone:'0663 445 566', address:'حي التلاغمة، تلمسان'},
+  ],
+  customers:[
+    {name:'كريم بوجمعة',     company:'',                    email:'k.boudjemaa@gmail.com', phone:'0556 789 012', address:'شارع زيان، وهران',           type:'شخص طبيعي', items:[]},
+    {name:'نجيب حمودة',      company:'مؤسسة الأمل التجارية',email:'n.hamouda@amel-com.dz', phone:'0661 234 567', address:'حي باب الواد، الجزائر',      type:'شركة',       items:[]},
+    {name:'ناجية فرحات',     company:'',                    email:'nadjia.f@yahoo.fr',     phone:'0772 345 678', address:'شارع سعد دحلب، عنابة',       type:'شخص طبيعي', items:[]},
+    {name:'أمين زروق',       company:'SARL BuildPro',       email:'a.zerrouk@buildpro.dz', phone:'0554 443 322', address:'المنطقة الصناعية، قسنطينة',  type:'شركة',       items:[]},
+    {name:'محمد أمين قدور',  company:'',                    email:'m.kaddour@outlook.com', phone:'0665 556 677', address:'حي النصر، سطيف',             type:'تاجر',       items:[]},
+    {name:'حنان مجدوب',      company:'متجر ديكور الشروق',   email:'hanane.m@decor.dz',     phone:'0778 889 900', address:'شارع العربي التبسي، باتنة',  type:'شركة',       items:[]},
+  ],
+  materials:[
+    {code:'MTL-001', name:'حديد مسلح Ø10',    cat:'خام',      unit:'كجم',   notes:'مقاومة شد عالية — مطابق لمعيار NA 442'},
+    {code:'MTL-002', name:'إسمنت بورتلاند CPA',cat:'بناء',     unit:'كجم',   notes:'مناسب للهياكل الخرسانية المسلحة'},
+    {code:'MTL-003', name:'دهان أكريليك أبيض', cat:'كيمياء',   unit:'لتر',   notes:'مقاوم للرطوبة والأشعة فوق البنفسجية'},
+    {code:'MTL-004', name:'أسلاك كهربائية 2.5',cat:'كهرباء',   unit:'متر',   notes:'معزول بـ PVC — 450/750 V'},
+    {code:'MTL-005', name:'ألمنيوم مقطع 6063', cat:'خام',      unit:'كجم',   notes:'مثالي للنوافذ والأبواب'},
+    {code:'MTL-006', name:'زجاج مسطح 6mm',     cat:'زجاجية',   unit:'قطعة',  notes:'شفاف عازل للحرارة'},
+    {code:'MTL-007', name:'مسمار فولاذي Ø8',   cat:'تثبيت',    unit:'صندوق', notes:'علبة 500 مسمار — جلفنة مزدوجة'},
+  ],
+  products:[
+    {name:'باب حديدي أمان طراز A3',     cat:'أبواب',        price:45000, cost:27500, unit:'قطعة', desc:'باب مقاوم للاقتحام مزود بقفل متعدد النقاط وطلاء إيبوكسي مقاوم للصدأ', warranty:24},
+    {name:'نافذة ألمنيوم مزدوجة ZW-88', cat:'نوافذ',        price:32000, cost:18500, unit:'قطعة', desc:'نافذة قابلة للطي بزجاج مزدوج 4/16/4 mm مع إطار 88 mm', warranty:12},
+    {name:'حاجز أمان مقوى HR-200',      cat:'أمن صناعي',    price:18500, cost:10800, unit:'قطعة', desc:'حاجز فولاذي للأسطح والشرفات — مسحوق ملون متعدد الأنماط', warranty:36},
+    {name:'شبكة فولاذية مجلفنة SG-4',   cat:'سياج وتقسيم', price:8800,  cost:4100,  unit:'متر',  desc:'شبكة ملحومة مجلفنة بالحرارة — قطر السلك 4mm، مربعات 5x5 cm', warranty:60},
+    {name:'سور حديدي ديكوراتيف VF-Pro', cat:'ديكور خارجي',  price:57000, cost:34500, unit:'قطعة', desc:'سور فني مكوّن من 16 عنصراً بتصميم أندلسي — طلاء إلكتروستاتي', warranty:18},
+  ],
+  employees:[
+    {id:'EMP-001', fname:'أحمد',   lname:'بلقاسم',   role:'مدير المبيعات',      dept:'المبيعات',  email:'a.belkasem@orlit.dz',  phone:'0555 001 001', hiredate:'2022-03-15'},
+    {id:'EMP-002', fname:'سارة',   lname:'حمودة',    role:'محاسبة مالية',       dept:'المالية',   email:'s.hamouda@orlit.dz',   phone:'0661 002 002', hiredate:'2022-06-01'},
+    {id:'EMP-003', fname:'يوسف',   lname:'مسعود',    role:'مهندس إنتاج',        dept:'الإنتاج',   email:'y.masoud@orlit.dz',    phone:'0770 003 003', hiredate:'2021-11-20'},
+    {id:'EMP-004', fname:'نادية',   lname:'عثمان',    role:'مشرف المخزون',       dept:'اللوجستيك', email:'n.othmane@orlit.dz',   phone:'0552 004 004', hiredate:'2023-01-10'},
+    {id:'EMP-005', fname:'رياض',   lname:'بن عيسى',  role:'تقني صيانة',         dept:'الصيانة',   email:'r.benissa@orlit.dz',   phone:'0664 005 005', hiredate:'2023-08-05'},
+  ],
+  attendance:{
+    '2026-03':{
+      'أحمد بلقاسم':  {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'A',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'J',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P',29:'P',30:'P',31:'P'},
+      'سارة حمودة':   {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P',29:'P',30:'P',31:'P'},
+      'يوسف مسعود':   {1:'P',2:'P',3:'A',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'A',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'J',22:'J',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P',29:'P',30:'P',31:'P'},
+      'نادية عثمان':  {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'A',10:'P',11:'V',12:'V',13:'P',14:'A',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P',29:'A',30:'P',31:'P'},
+      'رياض بن عيسى': {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'P',16:'J',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P',29:'P',30:'P',31:'P'},
+    },
+    '2026-02':{
+      'أحمد بلقاسم':  {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P'},
+      'سارة حمودة':   {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'A',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P'},
+      'يوسف مسعود':   {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P'},
+      'نادية عثمان':  {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'A',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'P',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P'},
+      'رياض بن عيسى': {1:'P',2:'P',3:'P',4:'V',5:'V',6:'P',7:'P',8:'P',9:'P',10:'P',11:'V',12:'V',13:'P',14:'P',15:'P',16:'P',17:'A',18:'V',19:'V',20:'P',21:'P',22:'P',23:'P',24:'P',25:'V',26:'V',27:'P',28:'P'},
+    }
+  },
+  inventory:[
+    {item:'حديد مسلح Ø10',       qty:2850,  avail:2600, reorder:500,  status:'متوفر'},
+    {item:'إسمنت بورتلاند CPA',   qty:1200,  avail:950,  reorder:400,  status:'متوفر'},
+    {item:'دهان أكريليك أبيض',   qty:180,   avail:140,  reorder:200,  status:'منخفض'},
+    {item:'أسلاك كهربائية 2.5',   qty:4500,  avail:4100, reorder:800,  status:'متوفر'},
+    {item:'ألمنيوم مقطع 6063',    qty:85,    avail:60,   reorder:150,  status:'منخفض'},
+    {item:'زجاج مسطح 6mm',        qty:0,     avail:0,    reorder:30,   status:'نفد'},
+    {item:'مسمار فولاذي Ø8',      qty:42,    avail:42,   reorder:20,   status:'متوفر'},
+    {item:'باب حديدي أمان A3',    qty:15,    avail:12,   reorder:5,    status:'متوفر'},
+  ],
+  stockmovements:[
+    {item:'حديد مسلح Ø10',       type:'وارد',   qty:1500, date:'2026-03-02', notes:'دفعة شركة الصحراء — فاتورة F-2620'},
+    {item:'ألمنيوم مقطع 6063',   type:'وارد',   qty:200,  date:'2026-03-05', notes:'وصل طلبية SARL Techno Fournitures'},
+    {item:'باب حديدي أمان A3',   type:'صادر',   qty:4,    date:'2026-03-08', notes:'تسليم طلبية مؤسسة الأمل التجارية'},
+    {item:'زجاج مسطح 6mm',       type:'صادر',   qty:60,   date:'2026-03-10', notes:'استهلاك في الإنتاج — أمر PRD-003'},
+    {item:'دهان أكريليك أبيض',   type:'تحويل',  qty:50,   date:'2026-03-15', notes:'نقل من مستودع B إلى مستودع A'},
+    {item:'إسمنت بورتلاند CPA',  type:'وارد',   qty:500,  date:'2026-03-18', notes:'مورد مؤسسة النور — دفع مؤجل 30 يوم'},
+    {item:'أسلاك كهربائية 2.5',  type:'صادر',   qty:300,  date:'2026-03-22', notes:'مشروع كهرباء قسم الإنتاج'},
+    {item:'زجاج مسطح 6mm',       type:'تسوية',  qty:-60,  date:'2026-03-28', notes:'تسوية جرد — نفاد مخزون مؤكد'},
+  ],
+  invoices:[
+    {num:'INV-2026-001', ord:'ORD-026',  total:189000, status:'مدفوعة',  due:'2026-02-15'},
+    {num:'INV-2026-002', ord:'ORD-031',  total:96000,  status:'مدفوعة',  due:'2026-02-28'},
+    {num:'INV-2026-003', ord:'ORD-037',  total:144000, status:'معلقة',   due:'2026-04-10'},
+    {num:'INV-2026-004', ord:'ORD-040',  total:57000,  status:'متأخرة',  due:'2026-03-01'},
+    {num:'INV-2026-005', ord:'ORD-044',  total:35200,  status:'معلقة',   due:'2026-04-20'},
+    {num:'INV-2026-006', ord:'ORD-048',  total:228000, status:'معلقة',   due:'2026-04-30'},
+  ],
+  manufacturing:[
+    {num:'PRD-001', prod:'باب حديدي أمان طراز A3',     qty:10, status:'مكتمل',  start:'2026-01-10', activityData:{}},
+    {num:'PRD-002', prod:'نافذة ألمنيوم مزدوجة ZW-88', qty:20, status:'مكتمل',  start:'2026-02-01', activityData:{}},
+    {num:'PRD-003', prod:'حاجز أمان مقوى HR-200',      qty:15, status:'جاري',   start:'2026-03-15', activityData:{}},
+    {num:'PRD-004', prod:'سور حديدي ديكوراتيف VF-Pro', qty:5,  status:'مخطط',  start:'2026-04-10', activityData:{}},
+  ],
+  sales:[
+    {prod:'باب حديدي أمان طراز A3',     cust:'نجيب حمودة',     qty:4,  price:45000, cost:27500, total:180000, margin:70000,  date:'2026-01-18'},
+    {prod:'نافذة ألمنيوم مزدوجة ZW-88', cust:'كريم بوجمعة',    qty:6,  price:32000, cost:18500, total:192000, margin:81000,  date:'2026-01-25'},
+    {prod:'شبكة فولاذية مجلفنة SG-4',   cust:'أمين زروق',      qty:50, price:8800,  cost:4100,  total:440000, margin:235000, date:'2026-02-03'},
+    {prod:'حاجز أمان مقوى HR-200',      cust:'حنان مجدوب',     qty:8,  price:18500, cost:10800, total:148000, margin:61600,  date:'2026-02-14'},
+    {prod:'باب حديدي أمان طراز A3',     cust:'محمد أمين قدور', qty:2,  price:45000, cost:27500, total:90000,  margin:35000,  date:'2026-02-20'},
+    {prod:'سور حديدي ديكوراتيف VF-Pro', cust:'نجيب حمودة',     qty:3,  price:57000, cost:34500, total:171000, margin:67500,  date:'2026-02-28'},
+    {prod:'نافذة ألمنيوم مزدوجة ZW-88', cust:'ناجية فرحات',    qty:4,  price:32000, cost:18500, total:128000, margin:54000,  date:'2026-03-10'},
+    {prod:'شبكة فولاذية مجلفنة SG-4',   cust:'أمين زروق',      qty:30, price:8800,  cost:4100,  total:264000, margin:141000, date:'2026-03-18'},
+    {prod:'حاجز أمان مقوى HR-200',      cust:'كريم بوجمعة',    qty:5,  price:18500, cost:10800, total:92500,  margin:38500,  date:'2026-03-25'},
+    {prod:'باب حديدي أمان طراز A3',     cust:'حنان مجدوب',     qty:3,  price:45000, cost:27500, total:135000, margin:52500,  date:'2026-04-02'},
+  ],
+  purchases:[
+    {mat:'حديد مسلح Ø10',       qty:2000, price:285000,  transport:12000, totalCost:297000, date:'2026-01-08'},
+    {mat:'ألمنيوم مقطع 6063',   qty:300,  price:138000,  transport:8500,  totalCost:146500, date:'2026-01-20'},
+    {mat:'زجاج مسطح 6mm',       qty:120,  price:96000,   transport:6000,  totalCost:102000, date:'2026-02-05'},
+    {mat:'دهان أكريليك أبيض',   qty:200,  price:52000,   transport:3200,  totalCost:55200,  date:'2026-02-18'},
+    {mat:'أسلاك كهربائية 2.5',  qty:1000, price:48000,   transport:2500,  totalCost:50500,  date:'2026-03-02'},
+    {mat:'إسمنت بورتلاند CPA',  qty:800,  price:56000,   transport:4000,  totalCost:60000,  date:'2026-03-18'},
+    {mat:'مسمار فولاذي Ø8',     qty:50,   price:17500,   transport:1000,  totalCost:18500,  date:'2026-03-30'},
+  ],
+  payroll:{
+    'أحمد بلقاسم':  {baseSalary:2500, absencePay:0, justifiedPay:1500, months:{
+      '2026-02':{gross:55000, present:20, absent:0, vacation:8, justified:0, bonus:5000, deduction:0, note:'مكافأة مبيعات Q1', net:60000},
+      '2026-03':{gross:52500, present:19, absent:1, vacation:8, justified:1, bonus:3000, deduction:2500, note:'خصم يوم غياب', net:53000},
+    }},
+    'سارة حمودة':   {baseSalary:2200, absencePay:0, justifiedPay:1200, months:{
+      '2026-02':{gross:46200, present:19, absent:1, vacation:8, justified:0, bonus:0,    deduction:2200, note:'خصم يوم غياب', net:44000},
+      '2026-03':{gross:48400, present:22, absent:0, vacation:8, justified:0, bonus:2000, deduction:0,    note:'أداء ممتاز',   net:50400},
+    }},
+    'يوسف مسعود':   {baseSalary:2800, absencePay:0, justifiedPay:1800, months:{
+      '2026-02':{gross:58800, present:21, absent:0, vacation:8, justified:0, bonus:4000, deduction:0,    note:'مكافأة الإنتاج',       net:62800},
+      '2026-03':{gross:50400, present:18, absent:2, vacation:6, justified:3, bonus:0,    deduction:5600, note:'خصم يومي غياب بدون عذر', net:44800},
+    }},
+    'نادية عثمان':  {baseSalary:2000, absencePay:0, justifiedPay:1000, months:{
+      '2026-02':{gross:42000, present:21, absent:0, vacation:8, justified:0, bonus:1500, deduction:0,    note:'', net:43500},
+      '2026-03':{gross:38000, present:19, absent:3, vacation:8, justified:0, bonus:0,    deduction:6000, note:'خصم 3 أيام غياب', net:32000},
+    }},
+    'رياض بن عيسى':{baseSalary:1800, absencePay:0, justifiedPay:1000, months:{
+      '2026-02':{gross:37800, present:21, absent:1, vacation:8, justified:0, bonus:0,    deduction:1800, note:'غياب يوم واحد',     net:36000},
+      '2026-03':{gross:39600, present:22, absent:0, vacation:8, justified:1, bonus:2500, deduction:0,    note:'مكافأة انجاز مشروع', net:42100},
+    }},
+  }
+};
+let notifCount=0;
+let notifList=[];
+
+// =============================================================
+// CHART INSTANCES
+// =============================================================
+const charts = {};
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+function getChartColors() {
+  const dark = document.body.classList.contains('dark');
+  return {
+    text: dark ? '#e5e7eb' : '#1f2937',
+    muted: dark ? '#9ca3af' : '#6b7280',
+    grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+    tooltipBg: dark ? '#1f2937' : '#fff',
+    tooltipBorder: dark ? '#374151' : '#e5e7eb',
+    accent: '#7c3aed',
+    green: '#10b981',
+    orange: '#f97316',
+    red: '#ef4444',
+    blue: '#3b82f6',
+    yellow: '#f59e0b'
+  };
+}
+
+// Palette for multi-color bars
+const PALETTE = ['#7c3aed','#3b82f6','#10b981','#f59e0b','#f97316','#ef4444','#8b5cf6','#06b6d4'];
+
+// =============================================================
+// VALIDATION
+// =============================================================
+function isValidPhone(p){return /^[+\d\s\-()]{6,15}$/.test(p)&&/\d{5,}/.test(p.replace(/\D/g,''));}
+function isValidEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+function showErr(id,msg){const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.style.display='block';const inp=el.previousElementSibling;if(inp)inp.classList.add('error');}
+function clearErr(id){const el=document.getElementById(id);if(!el)return;el.style.display='none';const inp=el.previousElementSibling;if(inp)inp.classList.remove('error');}
+function validatePhone(val,errId){if(!val){clearErr(errId);return true;}if(!isValidPhone(val)){showErr(errId,'رقم الهاتف غير صحيح');return false;}clearErr(errId);return true;}
+function validateEmail(val,errId){if(!val){clearErr(errId);return true;}if(!isValidEmail(val)){showErr(errId,'البريد الإلكتروني غير صحيح');return false;}clearErr(errId);return true;}
+
+// =============================================================
+// THEME
+// =============================================================
+function toggleTheme(cb){
+  document.body.classList.toggle('dark',cb.checked);
+  const lbl=document.getElementById('theme-label');
+  if(lbl) lbl.textContent=cb.checked?'☀️ الوضع النهاري':'🌙 الوضع الليلي';
+  const topBtn=document.getElementById('topbar-theme-btn');
+  if(topBtn) topBtn.textContent=cb.checked?'☀️':'🌙';
+  localStorage.setItem('orlit_theme',cb.checked?'dark':'light');
+  // Redraw all charts for new theme
+  setTimeout(()=>{updateDashCharts();renderSalesChart();renderPurchChart();},50);
+}
+function toggleThemeBtn(){const cb=document.getElementById('theme-checkbox');cb.checked=!cb.checked;toggleTheme(cb);}
+(function(){
+  const saved=localStorage.getItem('orlit_theme');
+  if(saved==='dark'){
+    document.body.classList.add('dark');
+    const cb=document.getElementById('theme-checkbox');
+    if(cb) cb.checked=true;
+    const lbl=document.getElementById('theme-label');
+    if(lbl) lbl.textContent='☀️ الوضع النهاري';
+    const topBtn=document.getElementById('topbar-theme-btn');
+    if(topBtn) topBtn.textContent='☀️';
+  }
+})();
+
+// =============================================================
+// MOBILE SIDEBAR
+// =============================================================
+function toggleSidebar(){
+  const sb=document.getElementById('main-sidebar'),ov=document.getElementById('sidebar-overlay'),btn=document.getElementById('hamburger-btn');
+  const open=sb.classList.toggle('mobile-open');
+  ov.classList.toggle('show',open); btn.classList.toggle('open',open);
+}
+function closeSidebar(){
+  document.getElementById('main-sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+  document.getElementById('hamburger-btn').classList.remove('open');
+}
+
+// =============================================================
+// NAVIGATION
+// =============================================================
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='sales') renderSales();
+  if(id==='purchases') renderPurchases();
+  if(id==='attendance') renderAttGrid();
+  if(id==='manufacturing') renderActiveProd();
+  if(id==='payroll') initPayrollPage();
+  if(id==='dashboard'){updateDash();setTimeout(()=>updateDashCharts(),80);}
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function clr(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});}
+
+function badge(s){
+  const g=['حاضر','مدفوعة','مكتمل','متوفر','وارد','P'],
+        y=['معلق','معلقة','مخطط','منخفض','متأخر','إجازة','صادر','تسوية','J'],
+        r=['غائب','نفد','ملغي','ملغاة','متأخرة','متوقف','A'],
+        b=['مؤكد','جاري','تحويل','V'];
+  const cls=g.includes(s)?'green':r.includes(s)?'red':b.includes(s)?'blue':'yellow';
+  return `<span class="badge badge-${cls}">${s}</span>`;
+}
+function delBtn(sec,i){return `<button class="btn-delete" onclick="delRow('${sec}',${i})">🗑️ حذف</button>`;}
+function emptyHTML(icon,msg='لا توجد بيانات',sub=''){
+  return `<div class="empty-state"><div class="empty-icon">${icon}</div><div class="empty-text">${msg}</div>${sub?`<div class="empty-sub">${sub}</div>`:''}</div>`;
+}
+function delRow(sec,i){
+  if(!confirm('حذف هذا السجل؟'))return;
+  db[sec].splice(i,1); renderSection(sec); updateDash();
+}
+
+// =============================================================
+// RENDER SECTIONS
+// =============================================================
+function renderSection(sec){
+  const body=document.getElementById(sec+'-body');
+  if(!body)return;
+  const data=db[sec];
+  if(!data.length){
+    const icons={suppliers:'🏢',customers:'👥',materials:'📦',products:'🏷️',employees:'👔',inventory:'📦',stockmovements:'🔄',invoices:'💰',manufacturing:'⚙️'};
+    body.innerHTML=emptyHTML(icons[sec]||'📋');
+    return;
+  }
+  let h='';
+  data.forEach((r,i)=>{
+    h+=`<div class="table-row"><div class="accent-bar"></div>`;
+    if(sec==='suppliers')      h+=`<div class="td">${r.name}</div><div class="td">${r.contact||'—'}</div><div class="td">${r.email||'—'}</div><div class="td">${r.phone||'—'}</div>`;
+    else if(sec==='customers') h+=`<div class="td">${r.name}${r.company?' / '+r.company:''}</div><div class="td">${badge(r.type||'شخص طبيعي')}</div><div class="td">${r.phone||'—'}</div><div class="td">${r.address||'—'}</div>`;
+    else if(sec==='materials') h+=`<div class="td">${r.code}</div><div class="td">${r.name}</div><div class="td">${r.cat||'—'}</div><div class="td">${r.unit}</div>`;
+    else if(sec==='products')  h+=`<div class="td">${r.name}</div><div class="td">${r.cat||'—'}</div><div class="td">${Number(r.price).toLocaleString()} دج</div><div class="td">${Number(r.cost||0).toLocaleString()} دج</div><div class="td">${r.unit}</div>`;
+    else if(sec==='employees') h+=`<div class="td"><span style="font-size:11px;color:var(--accent);font-weight:800">${r.id||'—'}</span></div><div class="td">${r.fname} ${r.lname}</div><div class="td">${r.role||'—'}</div><div class="td">${r.dept||'—'}</div><div class="td">${r.phone||'—'}</div>`;
+    else if(sec==='inventory') h+=`<div class="td">${r.item}</div><div class="td">${r.qty}</div><div class="td">${r.avail}</div><div class="td">${r.reorder}</div><div class="td">${badge(r.status)}</div>`;
+    else if(sec==='stockmovements') h+=`<div class="td">${r.item}</div><div class="td">${badge(r.type)}</div><div class="td">${r.qty}</div><div class="td">${r.date}</div>`;
+    else if(sec==='invoices')  h+=`<div class="td">${r.num}</div><div class="td">${r.ord||'—'}</div><div class="td">${Number(r.total).toLocaleString()} دج</div><div class="td">${badge(r.status)}</div><div class="td">${r.due||'—'}</div>`;
+    else if(sec==='manufacturing') h+=`<div class="td">${r.num}</div><div class="td">${r.prod}</div><div class="td">${r.qty}</div><div class="td">${badge(r.status)}</div><div class="td">${r.start}</div>`;
+    h+=`<div class="td">${delBtn(sec,i)}</div></div>`;
+  });
+  body.innerHTML=h;
+}
+
+// =============================================================
+// SEARCH / FILTER
+// =============================================================
+function filterTable(bodyId, query){
+  const body=document.getElementById(bodyId);
+  if(!body)return;
+  const q=query.trim().toLowerCase();
+  body.querySelectorAll('.table-row').forEach(row=>{
+    row.style.display=(!q||row.textContent.toLowerCase().includes(q))?'':'none';
+  });
+}
+function globalSearch(q){
+  if(!q.trim())return;
+  const qLow=q.toLowerCase().trim();
+  // Check if searching by employee ID
+  const empById=db.employees.find(e=>e.id&&e.id.toLowerCase()===qLow);
+  if(empById){
+    const navItem=document.querySelector(`.nav-item[onclick*="employees"]`);
+    showPage('employees',navItem);
+    filterTable('employees-body',q);
+    return;
+  }
+  const pages=['suppliers','customers','materials','products','sales','purchases','employees','inventory','invoices','manufacturing'];
+  for(const p of pages){
+    const body=document.getElementById(p+'-body');
+    if(!body)continue;
+    const found=body.textContent.toLowerCase().includes(qLow);
+    if(found){
+      const navItem=document.querySelector(`.nav-item[onclick*="${p}"]`);
+      showPage(p,navItem);
+      filterTable(p+'-body',q);
+      return;
+    }
+  }
+}
+
+// =============================================================
+// DASHBOARD
+// =============================================================
+function updateDash(){
+  const salesTotal=db.sales.reduce((s,o)=>s+Number(o.total||0),0);
+  const purchTotal=db.purchases.reduce((s,o)=>s+Number(o.totalCost||0),0);
+  const pendInv=db.invoices.filter(x=>x.status==='معلقة').length;
+  const activeProd=db.manufacturing.filter(x=>x.status==='جاري').length;
+  const lowStock=db.inventory.filter(x=>x.status==='منخفض'||x.status==='نفد').length;
+
+  document.getElementById('dash-sales').textContent=salesTotal.toLocaleString()+' دج';
+  document.getElementById('dash-purchases').textContent=purchTotal.toLocaleString()+' دج';
+  document.getElementById('dash-invoices').textContent=pendInv;
+  document.getElementById('dash-production').textContent=activeProd;
+  document.getElementById('dash-lowstock').textContent=lowStock;
+  document.getElementById('dash-sales-sub').textContent=`${db.sales.length} صفقة مسجّلة`;
+  document.getElementById('dash-purch-sub').textContent=`${db.purchases.length} عملية شراء`;
+  document.getElementById('dash-inv-sub').textContent=pendInv>0?'⚠️ بحاجة للمتابعة':'✅ لا توجد معلقة';
+  document.getElementById('dash-prod-sub').textContent=`${activeProd} أمر تصنيع جارٍ`;
+  document.getElementById('cnt-customers').textContent=db.customers.length;
+  document.getElementById('cnt-suppliers').textContent=db.suppliers.length;
+  document.getElementById('cnt-materials').textContent=db.materials.length;
+  document.getElementById('cnt-employees').textContent=db.employees.length;
+
+  // Notification badge (keep existing notif count, just update alert state)
+  const badge=document.getElementById('notif-badge');
+  if(badge){
+    const shown=Math.min(notifCount,99);
+    badge.textContent=shown;
+    badge.style.display=notifCount>0?'flex':'none';
+  }
+
+  updateDashCharts();
+}
+
+// =============================================================
+// CHART.JS — DASHBOARD CHARTS
+// =============================================================
+Chart.defaults.font.family="'Segoe UI',Tahoma,sans-serif";
+
+function updateDashCharts(){
+  updateDashBarChart();
+  updateDonutChart();
+  updateCompareChart();
+}
+
+/* 1. Bar chart — top selling products */
+function updateDashBarChart(){
+  destroyChart('dashBar');
+  const ctx=document.getElementById('canvas-dash-bar');
+  if(!ctx)return;
+  const C=getChartColors();
+  const agg={};
+  db.sales.forEach(s=>{agg[s.prod]=(agg[s.prod]||0)+s.total;});
+  const entries=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const labels=entries.length?entries.map(e=>e[0].length>10?e[0].slice(0,10)+'…':e[0]):['لا توجد بيانات'];
+  const data=entries.length?entries.map(e=>e[1]):[0];
+  charts['dashBar']=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{
+        label:'إجمالي المبيعات (دج)',
+        data,
+        backgroundColor:PALETTE.slice(0,data.length),
+        borderRadius:6,
+        borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:C.tooltipBg,borderColor:C.tooltipBorder,borderWidth:1,
+          titleColor:C.text,bodyColor:C.muted,padding:10,
+          callbacks:{label:ctx=>` ${ctx.raw.toLocaleString()} دج`}
+        }
+      },
+      scales:{
+        x:{ticks:{color:C.muted,font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:C.muted,font:{size:10},callback:v=>`${(v/1000).toFixed(0)}ك`},grid:{color:C.grid}}
+      }
+    }
+  });
+}
+
+/* 2. Donut chart — inventory status */
+function updateDonutChart(){
+  destroyChart('donut');
+  const ctx=document.getElementById('canvas-donut');
+  if(!ctx)return;
+  const C=getChartColors();
+  const avail=db.inventory.filter(x=>x.status==='متوفر').length;
+  const low=db.inventory.filter(x=>x.status==='منخفض').length;
+  const out=db.inventory.filter(x=>x.status==='نفد').length;
+  const total=avail+low+out;
+  const data=total?[avail,low,out]:[1,0,0];
+  const labels=['متوفر','منخفض','نفد'];
+  const colors=[C.green,C.yellow,C.red];
+
+  charts['donut']=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels,
+      datasets:[{data,backgroundColor:colors,borderWidth:0,hoverOffset:8}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          position:'bottom',
+          labels:{color:C.text,padding:14,font:{size:12},usePointStyle:true,pointStyleWidth:10}
+        },
+        tooltip:{
+          backgroundColor:C.tooltipBg,borderColor:C.tooltipBorder,borderWidth:1,
+          titleColor:C.text,bodyColor:C.muted,padding:10,
+          callbacks:{label:ctx=>{
+            const val=total?ctx.raw:0;
+            const pct=total?Math.round((val/total)*100):0;
+            return ` ${ctx.label}: ${val} (${pct}%)`;
+          }}
+        }
+      },
+      cutout:'62%'
+    }
+  });
+}
+
+/* 3. Compare Bar — Sales vs Purchases (top 6 items) */
+function updateCompareChart(){
+  destroyChart('compare');
+  const ctx=document.getElementById('canvas-compare-bar');
+  if(!ctx)return;
+  const C=getChartColors();
+  // Sales by product
+  const salesAgg={};
+  db.sales.forEach(s=>{salesAgg[s.prod]=(salesAgg[s.prod]||0)+s.total;});
+  // Purchases by material
+  const purchAgg={};
+  db.purchases.forEach(p=>{purchAgg[p.mat]=(purchAgg[p.mat]||0)+p.totalCost;});
+  const allKeys=Array.from(new Set([...Object.keys(salesAgg),...Object.keys(purchAgg)])).slice(0,6);
+  if(!allKeys.length){
+    charts['compare']=new Chart(ctx,{type:'bar',data:{labels:['لا توجد بيانات'],datasets:[{label:'المبيعات',data:[0],backgroundColor:'rgba(124,58,237,0.6)',borderRadius:5},{label:'المشتريات',data:[0],backgroundColor:'rgba(16,185,129,0.6)',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:C.text}}},scales:{x:{ticks:{color:C.muted}},y:{ticks:{color:C.muted},grid:{color:C.grid}}}}});
+    return;
+  }
+  charts['compare']=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:allKeys.map(k=>k.length>10?k.slice(0,10)+'…':k),
+      datasets:[
+        {label:'المبيعات (دج)',data:allKeys.map(k=>salesAgg[k]||0),backgroundColor:'rgba(124,58,237,0.75)',borderRadius:5,borderSkipped:false},
+        {label:'المشتريات (دج)',data:allKeys.map(k=>purchAgg[k]||0),backgroundColor:'rgba(16,185,129,0.65)',borderRadius:5,borderSkipped:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:C.text,usePointStyle:true,padding:16,font:{size:12}}},
+        tooltip:{backgroundColor:C.tooltipBg,borderColor:C.tooltipBorder,borderWidth:1,titleColor:C.text,bodyColor:C.muted,padding:10,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw.toLocaleString()} دج`}}
+      },
+      scales:{
+        x:{ticks:{color:C.muted,font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:C.muted,font:{size:10},callback:v=>`${(v/1000).toFixed(0)}ك`},grid:{color:C.grid}}
+      }
+    }
+  });
+}
+
+/* 4. Sales bar chart (sales page) */
+function renderSalesChart(){
+  destroyChart('salesBar');
+  const ctx=document.getElementById('canvas-sales-bar');
+  if(!ctx)return;
+  const C=getChartColors();
+  if(!db.sales.length){
+    const wrap=ctx.parentElement;
+    if(wrap) wrap.innerHTML='<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:13px">لا توجد بيانات كافية للرسم البياني</p>';
+    return;
+  }
+  const agg={};
+  db.sales.forEach(s=>{agg[s.prod]=(agg[s.prod]||0)+s.qty;});
+  const entries=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts['salesBar']=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:entries.map(e=>e[0].length>12?e[0].slice(0,12)+'…':e[0]),
+      datasets:[{
+        label:'الكمية المباعة',
+        data:entries.map(e=>e[1]),
+        backgroundColor:PALETTE.slice(0,entries.length),
+        borderRadius:7,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:C.tooltipBg,borderColor:C.tooltipBorder,borderWidth:1,titleColor:C.text,bodyColor:C.muted,padding:10,callbacks:{label:ctx=>` الكمية: ${ctx.raw}`}}
+      },
+      scales:{
+        x:{ticks:{color:C.muted,font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:C.muted,font:{size:10}},grid:{color:C.grid},beginAtZero:true}
+      }
+    }
+  });
+}
+
+/* 5. Purchases bar chart */
+function renderPurchChart(){
+  destroyChart('purchBar');
+  const ctx=document.getElementById('canvas-purch-bar');
+  if(!ctx)return;
+  const C=getChartColors();
+  if(!db.purchases.length){
+    const wrap=ctx.parentElement;
+    if(wrap) wrap.innerHTML='<p style="text-align:center;color:var(--muted);padding:40px 0;font-size:13px">لا توجد بيانات كافية للرسم البياني</p>';
+    return;
+  }
+  const agg={};
+  db.purchases.forEach(p=>{agg[p.mat]=(agg[p.mat]||0)+p.totalCost;});
+  const entries=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts['purchBar']=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:entries.map(e=>e[0].length>12?e[0].slice(0,12)+'…':e[0]),
+      datasets:[{
+        label:'إجمالي التكلفة (دج)',
+        data:entries.map(e=>e[1]),
+        backgroundColor:entries.map((_,i)=>PALETTE[(i+2)%PALETTE.length]),
+        borderRadius:7,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:C.tooltipBg,borderColor:C.tooltipBorder,borderWidth:1,titleColor:C.text,bodyColor:C.muted,padding:10,callbacks:{label:ctx=>` ${ctx.raw.toLocaleString()} دج`}}
+      },
+      scales:{
+        x:{ticks:{color:C.muted,font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:C.muted,font:{size:10},callback:v=>`${(v/1000).toFixed(0)}ك`},grid:{color:C.grid},beginAtZero:true}
+      }
+    }
+  });
+}
+
+// =============================================================
+// LANGUAGE
+// =============================================================
+const LANG_DATA={
+  ar:{dashboard:'لوحة التحكم',suppliers:'الموردون',customers:'العملاء',sales:'المبيعات',purchases:'المشتريات',invoices:'الفواتير',materials:'المواد',products:'المنتجات',inventory:'مستويات المخزون',stockmovements:'حركات المخزون',manufacturing:'التصنيع',employees:'الموظفون',attendance:'الحضور',payroll:'الأجور',search:'بحث سريع...',dir:'rtl'},
+  fr:{dashboard:'Tableau de bord',suppliers:'Fournisseurs',customers:'Clients',sales:'Ventes',purchases:'Achats',invoices:'Factures',materials:'Matières',products:'Produits',inventory:'Niveaux stock',stockmovements:'Mouvements stock',manufacturing:'Fabrication',employees:'Employés',attendance:'Présence',payroll:'Salaires',search:'Rechercher...',dir:'ltr'},
+  en:{dashboard:'Dashboard',suppliers:'Suppliers',customers:'Customers',sales:'Sales',purchases:'Purchases',invoices:'Invoices',materials:'Materials',products:'Products',inventory:'Inventory',stockmovements:'Stock Movements',manufacturing:'Manufacturing',employees:'Employees',attendance:'Attendance',payroll:'Payroll',search:'Quick search...',dir:'ltr'}
+};
+let currentLang='ar';
+function setLang(lang,btn){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const L=LANG_DATA[lang]||LANG_DATA.ar;
+  document.documentElement.lang=lang==='ar'?'ar':'en';
+  document.documentElement.dir=L.dir;
+  document.body.style.direction=L.dir;
+  // Update nav labels
+  const navMap={dashboard:'لوحة التحكم',suppliers:'الموردون',customers:'العملاء',sales:'المبيعات',purchases:'المشتريات',invoices:'الفواتير',materials:'المواد',products:'المنتجات',inventory:'مستويات المخزون',stockmovements:'حركات المخزون',manufacturing:'التصنيع',employees:'الموظفون',attendance:'الحضور',payroll:'الأجور'};
+  document.querySelectorAll('.nav-item').forEach(ni=>{
+    const onclick=ni.getAttribute('onclick')||'';
+    const match=onclick.match(/showPage\('(\w+)'/);
+    if(match&&L[match[1]]){ni.querySelector('span:last-child').textContent=L[match[1]];}
+  });
+  const si=document.getElementById('global-search');
+  if(si) si.placeholder=L.search;
+}
+
+// =============================================================
+// SAVE FUNCTIONS
+// =============================================================
+function saveSupplier(){
+  const name=v('sup-name');if(!name)return alert('اسم الشركة مطلوب');
+  const phone=v('sup-phone'),email=v('sup-email');
+  if(!validatePhone(phone,'sup-phone-err'))return;
+  if(!validateEmail(email,'sup-email-err'))return;
+  db.suppliers.push({name,contact:v('sup-contact'),email,phone,address:v('sup-address')});
+  clr('sup-name','sup-contact','sup-email','sup-phone','sup-address');
+  closeModal('modal-supplier');renderSection('suppliers');updateDash();
+  pushNotif('🏢',`تم إضافة مورد جديد: ${name}`);
+}
+
+let cusOrderItems=[];
+function setCustomerType(type,el){
+  document.querySelectorAll('.type-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('cus-type').value=type;
+}
+function addCustomerOrderItem(){
+  if(!db.products.length)return alert('لا يوجد منتجات. أضف منتجات أولاً.');
+  const wrap=document.getElementById('cus-order-items');
+  const idx=cusOrderItems.length;
+  cusOrderItems.push({prod:'',qty:1});
+  const div=document.createElement('div');
+  div.className='order-item-row'; div.id='cus-oi-'+idx;
+  div.innerHTML=`<select onchange="cusOrderItems[${idx}].prod=this.value"><option value="">-- اختر منتجاً --</option>${db.products.map(p=>`<option value="${p.name}">${p.name} - ${p.price} دج</option>`).join('')}</select><input type="number" min="1" value="1" placeholder="الكمية" onchange="cusOrderItems[${idx}].qty=this.value"><button class="btn-remove-item" onclick="removeCusOI(${idx})">✕</button>`;
+  wrap.appendChild(div);
+}
+function removeCusOI(idx){const el=document.getElementById('cus-oi-'+idx);if(el)el.remove();cusOrderItems[idx]=null;}
+function saveCustomer(){
+  const name=v('cus-name');if(!name)return alert('الاسم الكامل مطلوب');
+  const phone=v('cus-phone'),email=v('cus-email');
+  if(!phone&&!email)return alert('يجب إدخال رقم الهاتف على الأقل');
+  if(!validatePhone(phone,'cus-phone-err'))return;
+  if(email&&!validateEmail(email,'cus-email-err'))return;
+  const items=cusOrderItems.filter(x=>x&&x.prod);
+  const cust={name,company:v('cus-company'),email,phone,address:v('cus-address'),type:v('cus-type'),items};
+  db.customers.push(cust);
+  clr('cus-name','cus-company','cus-email','cus-phone','cus-address');
+  cusOrderItems=[];document.getElementById('cus-order-items').innerHTML='';
+  closeModal('modal-customer');renderSection('customers');updateDash();
+  if(items.length)generateCustomerPDF(cust);
+}
+function generateCustomerPDF(cust){
+  const w=window.open('','_blank','width=700,height=900');
+  const date=new Date().toLocaleDateString('ar-DZ');
+  let itemsHtml=cust.items.map(it=>{const prod=db.products.find(p=>p.name===it.prod)||{};return `<tr><td style="padding:8px;border:1px solid #ddd">${it.prod}</td><td style="padding:8px;border:1px solid #ddd;text-align:center">${it.qty}</td><td style="padding:8px;border:1px solid #ddd;text-align:center">${prod.price||0} دج</td><td style="padding:8px;border:1px solid #ddd;text-align:center">${(Number(prod.price||0)*Number(it.qty)).toLocaleString()} دج</td><td style="padding:8px;border:1px solid #ddd;text-align:center">${prod.warranty||0} شهر</td></tr>`;}).join('');
+  const total=cust.items.reduce((s,it)=>{const p=db.products.find(x=>x.name===it.prod)||{};return s+Number(p.price||0)*Number(it.qty);},0);
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>فاتورة - ${cust.name}</title></head><body style="font-family:Arial,sans-serif;padding:40px;direction:rtl"><div style="text-align:center;margin-bottom:30px"><div style="background:#7c3aed;color:#fff;display:inline-block;padding:8px 20px;border-radius:8px;font-size:22px;font-weight:800;margin-bottom:8px">OrlitERP</div><h2 style="color:#374151">فاتورة بيع</h2><p style="color:#6b7280">التاريخ: ${date}</p></div><div style="background:#f9fafb;padding:16px;border-radius:10px;margin-bottom:20px"><h3 style="margin-bottom:10px;color:#374151">معلومات العميل</h3><p><strong>الاسم:</strong> ${cust.name}</p>${cust.company?`<p><strong>الشركة:</strong> ${cust.company}</p>`:''}<p><strong>النوع:</strong> ${cust.type}</p>${cust.phone?`<p><strong>الهاتف:</strong> ${cust.phone}</p>`:''}${cust.email?`<p><strong>البريد:</strong> ${cust.email}</p>`:''}${cust.address?`<p><strong>العنوان:</strong> ${cust.address}</p>`:''}</div><table style="width:100%;border-collapse:collapse;margin-bottom:20px"><thead><tr style="background:#7c3aed;color:#fff"><th style="padding:10px;border:1px solid #ddd">المنتج</th><th style="padding:10px;border:1px solid #ddd">الكمية</th><th style="padding:10px;border:1px solid #ddd">سعر الوحدة</th><th style="padding:10px;border:1px solid #ddd">المجموع</th><th style="padding:10px;border:1px solid #ddd">الضمان</th></tr></thead><tbody>${itemsHtml}</tbody></table><div style="text-align:left;font-size:20px;font-weight:800;color:#7c3aed">الإجمالي: ${total.toLocaleString()} دج</div><div style="margin-top:40px;border-top:1px solid #ddd;padding-top:16px;color:#9ca3af;font-size:12px;text-align:center">شكراً لتعاملكم معنا — OrlitERP</div><script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function saveMaterial(){
+  const code=v('mat-code'),name=v('mat-name');if(!code||!name)return alert('رمز واسم المادة مطلوبان');
+  db.materials.push({code,name,cat:v('mat-cat'),unit:v('mat-unit'),notes:v('mat-notes')});
+  clr('mat-code','mat-name','mat-cat','mat-notes');
+  closeModal('modal-material');renderSection('materials');updateDash();refreshPurchMaterials();
+}
+function saveProduct(){
+  const name=v('prod-name'),price=v('prod-price');if(!name||!price)return alert('اسم المنتج والسعر مطلوبان');
+  db.products.push({name,cat:v('prod-cat'),price:Number(price),cost:Number(v('prod-cost')||0),unit:v('prod-unit'),desc:v('prod-desc'),warranty:Number(v('prod-warranty')||0)});
+  clr('prod-name','prod-cat','prod-price','prod-cost','prod-desc','prod-warranty');
+  closeModal('modal-product');renderSection('products');updateDash();refreshSaleProducts();refreshMfgProducts();
+}
+function saveEmployee(){
+  const fname=v('emp-fname'),lname=v('emp-lname');if(!fname||!lname)return alert('الاسم الأول واللقب مطلوبان');
+  const phone=v('emp-phone'),email=v('emp-email');
+  if(!validatePhone(phone,'emp-phone-err'))return;
+  if(!validateEmail(email,'emp-email-err'))return;
+  const hiredate=v('emp-hiredate');
+  const empId='EMP-'+String(db.employees.length+1).padStart(3,'0');
+  db.employees.push({id:empId,fname,lname,role:v('emp-role'),dept:v('emp-dept'),email,phone,hiredate});
+  clr('emp-fname','emp-lname','emp-role','emp-dept','emp-email','emp-phone','emp-hiredate');
+  closeModal('modal-employee');renderSection('employees');updateDash();renderAttGrid();
+  pushNotif('👔',`تم إضافة موظف جديد: ${fname} ${lname} (${empId})`);
+}
+function saveInventory(){
+  const item=v('inv-item'),qty=v('inv-qty');if(!item||!qty)return alert('الصنف والكمية مطلوبان');
+  db.inventory.push({item,qty,avail:v('inv-avail')||qty,reorder:v('inv-reorder')||0,status:v('inv-status')});
+  clr('inv-item','inv-qty','inv-avail','inv-reorder');
+  closeModal('modal-inventory');renderSection('inventory');updateDash();
+}
+function saveStock(){
+  const item=v('stk-item'),qty=v('stk-qty'),date=v('stk-date');if(!item||!qty||!date)return alert('الصنف والكمية والتاريخ مطلوبة');
+  db.stockmovements.push({item,type:v('stk-type'),qty,date,notes:v('stk-notes')});
+  clr('stk-item','stk-qty','stk-notes');
+  closeModal('modal-stock');renderSection('stockmovements');
+}
+function saveInvoice(){
+  const num=v('inv2-num'),total=v('inv2-total');if(!num||!total)return alert('رقم الفاتورة والمبلغ مطلوبان');
+  db.invoices.push({num,ord:v('inv2-ord'),total,status:v('inv2-status'),due:v('inv2-due')});
+  clr('inv2-num','inv2-ord','inv2-total');
+  closeModal('modal-invoice');renderSection('invoices');updateDash();
+  pushNotif('💰',`فاتورة جديدة: ${num} — ${Number(total).toLocaleString()} دج`);
+}
+function saveManufacturing(){
+  const num=v('mfg-num'),prod=v('mfg-prod'),qty=v('mfg-qty'),start=v('mfg-start');
+  if(!num||!prod||!qty||!start)return alert('جميع الحقول المطلوبة يجب ملؤها');
+  db.manufacturing.push({num,prod,qty,status:v('mfg-status'),start,activityData:{}});
+  clr('mfg-num','mfg-qty');
+  closeModal('modal-manufacturing');renderSection('manufacturing');updateDash();renderActiveProd();
+}
+
+// =============================================================
+// SALES
+// =============================================================
+function refreshSaleProducts(){
+  const sel=document.getElementById('sale-prod');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">-- اختر منتجاً --</option>';
+  db.products.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=`${p.name} (${p.price} دج)`;if(p.name===cur)o.selected=true;sel.appendChild(o);});
+  const selCust=document.getElementById('sale-cust');
+  if(selCust){const curC=selCust.value;selCust.innerHTML='<option value="">-- اختر عميلاً --</option>';db.customers.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;if(c.name===curC)o.selected=true;selCust.appendChild(o);});}
+}
+function onSaleProductChange(){
+  const pname=v('sale-prod');const prod=db.products.find(p=>p.name===pname);
+  if(prod){document.getElementById('sale-price').value=prod.price;document.getElementById('sale-cost').value=prod.cost||0;calcSaleTotals();}
+}
+function calcSaleTotals(){
+  const qty=Number(v('sale-qty')||0),price=Number(document.getElementById('sale-price').value||0),cost=Number(document.getElementById('sale-cost').value||0);
+  document.getElementById('sale-total').value=qty*price;
+  document.getElementById('sale-margin').value=qty*(price-cost);
+}
+function openSaleModal(){
+  if(!db.products.length)return alert('لا يوجد منتجات. أضف منتجات أولاً في قسم المنتجات.');
+  refreshSaleProducts();
+  document.getElementById('sale-date').value=new Date().toISOString().split('T')[0];
+  openModal('modal-sale');
+}
+function saveSale(){
+  const prod=v('sale-prod'),qty=v('sale-qty');if(!prod||!qty)return alert('المنتج والكمية مطلوبان');
+  const price=Number(document.getElementById('sale-price').value||0);
+  const cost=Number(document.getElementById('sale-cost').value||0);
+  const total=Number(qty)*price;const margin=Number(qty)*(price-cost);
+  db.sales.push({prod,cust:v('sale-cust'),qty:Number(qty),price,cost,total,margin,date:v('sale-date')});
+  clr('sale-prod','sale-qty','sale-cust');
+  ['sale-price','sale-cost','sale-total','sale-margin'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  closeModal('modal-sale');renderSales();updateDash();
+  pushNotif('💹',`تم تسجيل مبيعة: ${prod} × ${qty} — ${total.toLocaleString()} دج`);
+}
+function renderSales(){
+  const body=document.getElementById('sales-body');if(!body)return;
+  if(!db.sales.length){body.innerHTML=emptyHTML('💹','لا توجد مبيعات','أضف منتجات أولاً');updateSalesSummary();renderSalesChart();return;}
+  let h='';
+  db.sales.forEach((r,i)=>{
+    h+=`<div class="table-row"><div class="accent-bar"></div>
+      <div class="td">${r.prod}</div><div class="td">${r.cust||'—'}</div>
+      <div class="td">${r.qty}</div><div class="td">${r.price.toLocaleString()} دج</div>
+      <div class="td">${r.total.toLocaleString()} دج</div>
+      <div class="td" style="color:var(--green)">${r.margin.toLocaleString()} دج</div>
+      <div class="td">${r.date||'—'}</div>
+      <div class="td"><button class="btn-delete" onclick="delSale(${i})">🗑️ حذف</button></div>
+    </div>`;
+  });
+  body.innerHTML=h;updateSalesSummary();renderSalesChart();
+}
+function delSale(i){if(!confirm('حذف هذه المبيعة؟'))return;db.sales.splice(i,1);renderSales();updateDash();}
+function updateSalesSummary(){
+  const total=db.sales.reduce((s,o)=>s+o.total,0);
+  const profit=db.sales.reduce((s,o)=>s+o.margin,0);
+  document.getElementById('sales-total-val').textContent=total.toLocaleString()+' دج';
+  document.getElementById('sales-profit-val').textContent=profit.toLocaleString()+' دج';
+  document.getElementById('sales-count-val').textContent=db.sales.length;
+}
+
+// =============================================================
+// PURCHASES
+// =============================================================
+function refreshPurchMaterials(){
+  const sel=document.getElementById('purch-mat');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">-- اختر مادة --</option>';
+  db.materials.forEach(m=>{const o=document.createElement('option');o.value=m.name;o.textContent=`${m.name} (${m.code})`;if(m.name===cur)o.selected=true;sel.appendChild(o);});
+}
+function calcPurchTotals(){
+  const price=Number(v('purch-price')||0),transport=Number(v('purch-transport')||0);
+  document.getElementById('purch-total').value=price+transport;
+}
+function openPurchaseModal(){
+  if(!db.materials.length)return alert('لا يوجد مواد. أضف مواد أولاً في قسم المواد.');
+  refreshPurchMaterials();
+  document.getElementById('purch-date').value=new Date().toISOString().split('T')[0];
+  openModal('modal-purchase');
+}
+function savePurchase(){
+  const mat=v('purch-mat'),qty=v('purch-qty'),price=v('purch-price');
+  if(!mat||!qty||!price)return alert('المادة والكمية وسعر الشراء مطلوبة');
+  const transport=Number(v('purch-transport')||0);
+  const totalCost=Number(price)+transport;
+  db.purchases.push({mat,qty:Number(qty),price:Number(price),transport,totalCost,date:v('purch-date')});
+  clr('purch-mat','purch-qty','purch-price','purch-transport');
+  document.getElementById('purch-total').value='';
+  closeModal('modal-purchase');renderPurchases();updateDash();
+}
+function renderPurchases(){
+  const body=document.getElementById('purchases-body');if(!body)return;
+  if(!db.purchases.length){body.innerHTML=emptyHTML('🛒','لا توجد مشتريات');updatePurchSummary();renderPurchChart();return;}
+  let h='';
+  db.purchases.forEach((r,i)=>{
+    h+=`<div class="table-row"><div class="accent-bar"></div>
+      <div class="td">${r.mat}</div><div class="td">${r.qty}</div>
+      <div class="td">${r.price.toLocaleString()} دج</div><div class="td">${r.transport.toLocaleString()} دج</div>
+      <div class="td">${r.totalCost.toLocaleString()} دج</div><div class="td">${r.date}</div>
+      <div class="td"><button class="btn-delete" onclick="delPurchase(${i})">🗑️ حذف</button></div>
+    </div>`;
+  });
+  body.innerHTML=h;updatePurchSummary();renderPurchChart();
+}
+function delPurchase(i){if(!confirm('حذف هذه المشترية؟'))return;db.purchases.splice(i,1);renderPurchases();updateDash();}
+function updatePurchSummary(){
+  const total=db.purchases.reduce((s,o)=>s+o.totalCost,0);
+  const transport=db.purchases.reduce((s,o)=>s+o.transport,0);
+  document.getElementById('purch-total-val').textContent=total.toLocaleString()+' دج';
+  document.getElementById('purch-count-val').textContent=db.purchases.length;
+  document.getElementById('purch-transport-val').textContent=transport.toLocaleString()+' دج';
+}
+
+// =============================================================
+// ATTENDANCE
+// =============================================================
+let attYear=new Date().getFullYear(),attMonth=new Date().getMonth();
+function changeAttMonth(dir){
+  attMonth+=dir;
+  if(attMonth>11){attMonth=0;attYear++;}
+  if(attMonth<0){attMonth=11;attYear--;}
+  renderAttGrid();
+}
+function renderAttGrid(){
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const label=document.getElementById('att-month-label');
+  if(label)label.textContent=`${months[attMonth]} ${attYear}`;
+  const table=document.getElementById('att-grid-table');if(!table)return;
+  const daysInMonth=new Date(attYear,attMonth+1,0).getDate();
+  if(!db.employees.length){
+    table.innerHTML='<tr><td style="padding:20px;color:var(--muted);text-align:center">لا يوجد موظفون. أضف موظفين أولاً.</td></tr>';
+    if(document.getElementById('att-summary'))document.getElementById('att-summary').innerHTML='';
+    return;
+  }
+  let thead='<thead><tr><th>الموظف</th>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dow=new Date(attYear,attMonth,d).getDay(); // 5=Fri,6=Sat
+    const isWeekend=(dow===5||dow===6);
+    thead+=`<th style="${isWeekend?'background:#ede9fe;color:#7c3aed;':''}">${d}${isWeekend?'<br><span style="font-size:9px">'+(dow===5?'ج':'س')+'</span>':''}</th>`;
+  }
+  thead+='<th>P</th><th>A</th><th>V</th><th>J</th></tr></thead>';
+  let tbody='<tbody>';
+  const key=`${attYear}-${String(attMonth+1).padStart(2,'0')}`;
+  let totP=0,totA=0,totV=0,totJ=0;
+
+  db.employees.forEach(emp=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    if(!db.attendance[key])db.attendance[key]={};
+    if(!db.attendance[key][empKey])db.attendance[key][empKey]={};
+
+    // Determine hire cutoff
+    let hireYear=0,hireMonth=-1,hireDay=0;
+    if(emp.hiredate){const hd=new Date(emp.hiredate);hireYear=hd.getFullYear();hireMonth=hd.getMonth();hireDay=hd.getDate();}
+
+    let cntP=0,cntA=0,cntV=0,cntJ=0;
+    tbody+=`<tr><td class="emp-name">${emp.id?`<span style="font-size:10px;color:var(--muted);display:block">#${emp.id}</span>`:''}${empKey}</td>`;
+
+    for(let d=1;d<=daysInMonth;d++){
+      const dateObj=new Date(attYear,attMonth,d);
+      const dow=dateObj.getDay();
+      const isWeekend=(dow===5||dow===6);
+      // Is this day before hire date?
+      const isBeforeHire=emp.hiredate&&(
+        attYear<hireYear||(attYear===hireYear&&attMonth<hireMonth)||(attYear===hireYear&&attMonth===hireMonth&&d<hireDay)
+      );
+
+      if(isBeforeHire){
+        // Blocked cell — pre-hire
+        tbody+=`<td class="att-cell blocked" title="قبل تاريخ التوظيف">✕</td>`;
+        continue;
+      }
+
+      // Auto-set weekend to V if not already set
+      if(isWeekend&&!db.attendance[key][empKey][d]){
+        db.attendance[key][empKey][d]='V';
+      }
+
+      const cur=db.attendance[key][empKey][d]||'';
+      if(cur==='P')cntP++;else if(cur==='A')cntA++;else if(cur==='V')cntV++;else if(cur==='J')cntJ++;
+      const weekendStyle=isWeekend?'opacity:0.75;':'';
+      tbody+=`<td class="att-cell ${cur||'empty'}" style="${weekendStyle}" onclick="cycleAtt('${key}','${empKey}',${d},this,${isWeekend})">${cur||'·'}</td>`;
+    }
+    totP+=cntP;totA+=cntA;totV+=cntV;totJ+=cntJ;
+    tbody+=`<td style="font-weight:800;color:#065f46">${cntP}</td><td style="font-weight:800;color:#991b1b">${cntA}</td><td style="font-weight:800;color:#1e40af">${cntV}</td><td style="font-weight:800;color:#854d0e">${cntJ}</td></tr>`;
+  });
+  tbody+='</tbody>';
+  table.innerHTML=thead+tbody;
+  const sum=document.getElementById('att-summary');
+  if(sum)sum.innerHTML=`
+    <div class="att-sum-box">حاضر: <span style="color:#065f46">${totP}</span></div>
+    <div class="att-sum-box">غائب: <span style="color:#991b1b">${totA}</span></div>
+    <div class="att-sum-box">عطلة: <span style="color:#1e40af">${totV}</span></div>
+    <div class="att-sum-box">مبرر: <span style="color:#854d0e">${totJ}</span></div>
+  `;
+}
+function cycleAtt(key,empKey,day,cell,isWeekend){
+  if(cell.classList.contains('blocked'))return;
+  const cycle=isWeekend?['V','P','A','J']:['','P','A','V','J'];
+  const cur=db.attendance[key][empKey][day]||'';
+  const next=cycle[(cycle.indexOf(cur)+1)%cycle.length];
+  db.attendance[key][empKey][day]=next;
+  cell.className='att-cell '+(next||'empty');
+  cell.textContent=next||'·';
+  renderAttGrid();
+}
+function exportAttReport(){
+  if(!db.employees.length)return alert('لا يوجد موظفون');
+  let empOpts=db.employees.map((e,i)=>`<option value="${i}">${e.fname} ${e.lname}</option>`).join('');
+  document.getElementById('att-rep-title').textContent='📄 اختر موظفاً للتقرير';
+  document.getElementById('att-rep-content').innerHTML=`
+    <div class="form-row"><label class="form-label">الموظف</label><select class="form-select" id="rep-emp-sel">${empOpts}</select></div>
+    <div class="form-row"><label class="form-label">السنة</label><input class="form-input" id="rep-year" type="number" value="${attYear}"></div>
+    <button class="btn-save" onclick="generateEmpReport()" style="margin-top:10px">📊 عرض التقرير</button>
+  `;
+  openModal('modal-att-report');
+}
+function generateEmpReport(){
+  const idx=Number(document.getElementById('rep-emp-sel').value);
+  const year=Number(document.getElementById('rep-year').value);
+  const emp=db.employees[idx];
+  const empKey=`${emp.fname} ${emp.lname}`;
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  // Determine hire date: if set and in the same year, restrict; otherwise use full year
+  let hireYear=0,hireMonth=0,hireDay=1;
+  if(emp.hiredate){
+    const hd=new Date(emp.hiredate);
+    hireYear=hd.getFullYear();hireMonth=hd.getMonth();hireDay=hd.getDate();
+  }
+
+  let totalP=0,totalA=0,totalV=0,totalJ=0,totalDays=0,monthRows='';
+
+  for(let m=0;m<12;m++){
+    // Skip months before hire month (if hired in the same year)
+    if(emp.hiredate && year===hireYear && m<hireMonth){
+      monthRows+=`<tr><td style="padding:8px;border:1px solid #e5e7eb">${months[m]}</td><td colspan="5" style="padding:8px;border:1px solid #e5e7eb;color:#9ca3af;font-style:italic;text-align:center">— لم يكن موظفاً بعد —</td></tr>`;
+      continue;
+    }
+
+    const key=`${year}-${String(m+1).padStart(2,'0')}`;
+    const daysInMonth=new Date(year,m+1,0).getDate();
+    // Starting day: if this is the hire month, start from hire day; else from 1
+    const startDay=(emp.hiredate && year===hireYear && m===hireMonth)?hireDay:1;
+
+    let p=0,a=0,vac=0,j=0,recorded=0;
+    for(let d=startDay;d<=daysInMonth;d++){
+      const s=db.attendance[key]&&db.attendance[key][empKey]&&db.attendance[key][empKey][d]||'';
+      if(s==='P'){p++;recorded++;}
+      else if(s==='A'){a++;recorded++;}
+      else if(s==='V'){vac++;recorded++;}
+      else if(s==='J'){j++;recorded++;}
+    }
+
+    // Only count recorded days in totalDays (no phantom absences)
+    totalP+=p;totalA+=a;totalV+=vac;totalJ+=j;totalDays+=recorded;
+
+    const barP=recorded?Math.round((p/recorded)*100):0;
+    const rowStyle=recorded===0?'color:#9ca3af;font-style:italic':'';
+    monthRows+=`<tr style="${rowStyle}">
+      <td style="padding:8px;border:1px solid #e5e7eb">${months[m]}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#065f46;font-weight:700">${p}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#991b1b;font-weight:700">${a}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#1e40af;font-weight:700">${vac}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#854d0e;font-weight:700">${j}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb">
+        ${recorded?`<div style="background:#e5e7eb;border-radius:4px;height:10px"><div style="background:#7c3aed;width:${barP}%;height:10px;border-radius:4px"></div></div><span style="font-size:11px">${barP}%</span>`:'<span style="font-size:11px;color:#9ca3af">لا يوجد تسجيل</span>'}
+      </td>
+    </tr>`;
+  }
+
+  const attRate=totalDays?Math.round((totalP/totalDays)*100):0;
+  let note=attRate>=90?'✅ ممتاز - حضور منتظم جداً':attRate>=75?'🟡 جيد - حضور مقبول':attRate>=60?'🟠 متوسط - يحتاج متابعة':totalDays===0?'ℹ️ لا يوجد تسجيل للحضور بعد':'🔴 ضعيف - غيابات كثيرة، يحتاج تدخل';
+
+  const hireInfo=emp.hiredate?` | تاريخ التوظيف: ${emp.hiredate}`:'';
+  document.getElementById('att-rep-title').textContent=`📊 تقرير حضور: ${empKey} - ${year}`;
+  document.getElementById('att-rep-content').innerHTML=`
+    <div style="background:var(--more-info-bg);padding:14px;border-radius:9px;margin-bottom:16px"><strong>${empKey}</strong> | ${emp.role||'—'} | ${emp.dept||'—'}${hireInfo}${emp.phone?` | ${emp.phone}`:''}${emp.email?` | ${emp.email}`:''}</div>
+
+    <div style="display:flex;gap:20px;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr style="background:#7c3aed;color:#fff">
+            <th style="padding:8px">الشهر</th><th style="padding:8px">حاضر</th><th style="padding:8px">غائب</th><th style="padding:8px">عطلة</th><th style="padding:8px">مبرر</th><th style="padding:8px">نسبة الحضور</th>
+          </tr></thead>
+          <tbody>${monthRows}</tbody>
+        </table>
+      </div>
+      ${totalDays>0?`
+      <div style="flex:0 0 200px;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:4px">📊 توزيع الأيام</div>
+        <canvas id="att-pie-canvas" width="180" height="180"></canvas>
+        <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;width:100%">
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#10b981;display:inline-block"></span> حاضر: ${totalP} يوم</div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#ef4444;display:inline-block"></span> غائب: ${totalA} يوم</div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#3b82f6;display:inline-block"></span> عطلة: ${totalV} يوم</div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b;display:inline-block"></span> مبرر: ${totalJ} يوم</div>
+        </div>
+      </div>`:''}
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="background:#d1fae5;padding:10px 18px;border-radius:8px;color:#065f46;font-weight:700">حاضر: ${totalP}</div>
+      <div style="background:#fee2e2;padding:10px 18px;border-radius:8px;color:#991b1b;font-weight:700">غائب: ${totalA}</div>
+      <div style="background:#dbeafe;padding:10px 18px;border-radius:8px;color:#1e40af;font-weight:700">عطلة: ${totalV}</div>
+      <div style="background:#fef9c3;padding:10px 18px;border-radius:8px;color:#854d0e;font-weight:700">مبرر: ${totalJ}</div>
+      <div style="background:#f3f4f6;padding:10px 18px;border-radius:8px;color:#374151;font-weight:700">إجمالي المسجّل: ${totalDays}</div>
+    </div>
+    <div style="background:var(--alert-box-bg);border:1px solid var(--alert-border);padding:12px 16px;border-radius:9px;font-size:14px"><strong>ملاحظة:</strong> ${note}${totalDays>0?` (نسبة الحضور: ${attRate}%، محسوبة على الأيام المسجّلة فقط)`:''}</div>
+  `;
+
+  // Draw pie chart if there is data
+  if(totalDays>0){
+    setTimeout(()=>{
+      const canvas=document.getElementById('att-pie-canvas');
+      if(!canvas)return;
+      if(canvas._chartInst)canvas._chartInst.destroy();
+      canvas._chartInst=new Chart(canvas,{
+        type:'doughnut',
+        data:{
+          labels:['حاضر','غائب','عطلة','مبرر'],
+          datasets:[{data:[totalP,totalA,totalV,totalJ],backgroundColor:['#10b981','#ef4444','#3b82f6','#f59e0b'],borderWidth:2,borderColor:'#fff'}]
+        },
+        options:{
+          responsive:false,
+          plugins:{
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} يوم (${totalDays?Math.round((ctx.raw/totalDays)*100):0}%)`}}
+          }
+        }
+      });
+    },50);
+  }
+}
+function printAttReport(){
+  const content=document.getElementById('att-rep-content').innerHTML;
+  const title=document.getElementById('att-rep-title').textContent;
+  const w=window.open('','_blank','width=750,height=900');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:30px;direction:rtl}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:right}</style></head><body><h2>${title}</h2>${content}<script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+// =============================================================
+// ACTIVE PRODUCTION
+// =============================================================
+function refreshMfgProducts(){
+  const sel=document.getElementById('mfg-prod');if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">-- اختر منتجاً --</option>';
+  db.products.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;if(p.name===cur)o.selected=true;sel.appendChild(o);});
+}
+function renderActiveProd(){
+  const section=document.getElementById('active-prod-section');if(!section)return;
+  const salesByProd={};
+  db.sales.forEach(s=>{salesByProd[s.prod]=(salesByProd[s.prod]||[]).concat(s);});
+  if(!db.manufacturing.length){
+    section.innerHTML='<p style="color:var(--muted);font-size:13px">لا يوجد أوامر تصنيع بعد.</p>';
+    return;
+  }
+  let html=`<table class="prod-activity-table"><thead><tr><th>المنتج</th><th>حالة الأمر</th><th>الكمية المُصنَّعة</th><th>إجمالي المبيعات</th><th>تحديد كمية بيع في تاريخ</th><th>نشط؟</th></tr></thead><tbody>`;
+  db.manufacturing.forEach((m,mi)=>{
+    const sales=salesByProd[m.prod]||[];
+    const totalSold=sales.reduce((s,x)=>s+Number(x.qty),0);
+    if(!m.activityData)m.activityData={qty:'',date:''};
+    const isActive=m.activityData.qty&&m.activityData.date&&Number(m.activityData.qty)>0;
+    html+=`<tr><td>${m.prod}</td><td>${badge(m.status)}</td><td>${m.qty}</td><td>${totalSold}</td>
+      <td><input type="number" min="0" placeholder="الكمية" value="${m.activityData.qty||''}" style="width:70px" onchange="db.manufacturing[${mi}].activityData.qty=this.value;renderActiveProd()"> في <input type="date" value="${m.activityData.date||''}" onchange="db.manufacturing[${mi}].activityData.date=this.value;renderActiveProd()"></td>
+      <td>${isActive?'<span class="badge badge-green">✅ نشط</span>':'<span class="badge badge-yellow">⏸ غير محدد</span>'}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  // CSS bars for activity
+  const sorted=db.manufacturing.filter(m=>m.activityData&&m.activityData.qty).sort((a,b)=>Number(b.activityData.qty)-Number(a.activityData.qty));
+  if(sorted.length){
+    const maxQ=Number(sorted[0].activityData.qty)||1;
+    html+=`<div style="margin-top:18px"><div style="font-weight:700;font-size:13px;margin-bottom:8px;color:var(--text)">📊 مخطط نشاط الإنتاج</div><div style="display:flex;align-items:flex-end;gap:8px;height:80px">`;
+    sorted.forEach(m=>{
+      const pct=Math.max(8,(Number(m.activityData.qty)/maxQ)*100);
+      html+=`<div style="flex:1;border-radius:5px 5px 0 0;background:var(--accent);opacity:.85;height:${pct}%;min-width:30px;position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:4px"><span style="font-size:10px;color:#fff;font-weight:800">${m.activityData.qty}</span></div>`;
+    });
+    html+='</div><div style="display:flex;gap:8px;margin-top:4px">';
+    sorted.forEach(m=>{html+=`<div style="flex:1;font-size:10px;text-align:center;color:var(--muted)">${m.prod.length>8?m.prod.slice(0,8)+'…':m.prod}</div>`;});
+    html+='</div></div>';
+  }
+  section.innerHTML=html;
+}
+
+// =============================================================
+// NOTIFICATIONS
+// =============================================================
+function pushNotif(icon,text){
+  const now=new Date();
+  const timeStr=now.toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});
+  notifList.unshift({icon,text,time:timeStr,read:false});
+  notifCount=Math.min(notifCount+1,99);
+  const badge=document.getElementById('notif-badge');
+  if(badge){badge.textContent=notifCount;badge.style.display='flex';}
+  renderNotifList();
+}
+function renderNotifList(){
+  const list=document.getElementById('notif-list');
+  if(!list)return;
+  if(!notifList.length){list.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">لا توجد إشعارات</div>';return;}
+  list.innerHTML=notifList.slice(0,30).map(n=>`
+    <div class="notif-item">
+      <span class="ni-icon">${n.icon}</span>
+      <span class="ni-text">${n.text}</span>
+      <span class="ni-time">${n.time}</span>
+    </div>`).join('');
+}
+function clearNotifs(){
+  notifCount=0;notifList=[];
+  const badge=document.getElementById('notif-badge');
+  if(badge) badge.style.display='none';
+  renderNotifList();
+}
+function toggleNotifPanel(){
+  const panel=document.getElementById('notif-panel');
+  if(!panel)return;
+  const isOpen=panel.style.display!=='none';
+  panel.style.display=isOpen?'none':'block';
+  if(!isOpen){
+    // Mark all read — reset badge
+    notifCount=0;
+    const badge=document.getElementById('notif-badge');
+    if(badge) badge.style.display='none';
+  }
+}
+// Close notif panel when clicking outside
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('notif-panel');
+  const btn=document.getElementById('notif-btn');
+  if(panel&&panel.style.display!=='none'&&!panel.contains(e.target)&&!btn.contains(e.target)){
+    panel.style.display='none';
+  }
+});
+
+// =============================================================
+// PAYROLL
+// =============================================================
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function initPayrollPage(){
+  // Populate year selector
+  const ySel=document.getElementById('pay-year-sel');
+  if(!ySel)return;
+  const curYear=new Date().getFullYear();
+  if(!ySel.options.length){
+    for(let y=curYear-2;y<=curYear+1;y++){
+      const o=document.createElement('option');o.value=y;o.textContent=y;
+      if(y===curYear)o.selected=true;ySel.appendChild(o);
+    }
+  }
+  // Populate month selector
+  const mSel=document.getElementById('pay-month-sel');
+  if(mSel&&!mSel.options.length){
+    MONTHS_AR.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;mSel.appendChild(o);});
+    mSel.value=new Date().getMonth()+1;
+  }
+  renderPayroll();
+}
+
+function getPayrollKey(empKey){
+  if(!db.payroll[empKey]) db.payroll[empKey]={baseSalary:0,absencePay:0,justifiedPay:0,months:{}};
+  return db.payroll[empKey];
+}
+
+function calcAllPayroll(){
+  const year=Number(document.getElementById('pay-year-sel').value);
+  const month=Number(document.getElementById('pay-month-sel').value);
+  const monthKey=`${year}-${String(month).padStart(2,'0')}`;
+  const attKey=monthKey;
+  if(!db.employees.length){alert('لا يوجد موظفون');return;}
+  db.employees.forEach(emp=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    const pr=getPayrollKey(empKey);
+    const dailyRate=pr.baseSalary||0;
+    if(!dailyRate){return;} // skip if no salary set
+    const attData=(db.attendance[attKey]&&db.attendance[attKey][empKey])||{};
+    let p=0,a=0,vac=0,j=0;
+    Object.values(attData).forEach(s=>{if(s==='P')p++;else if(s==='A')a++;else if(s==='V')vac++;else if(s==='J')j++;});
+    const absPay=pr.absencePay||0;   // pay per absent day (can be 0 or partial)
+    const justPay=pr.justifiedPay||0; // pay per justified day
+    const existing=pr.months[monthKey]||{};
+    const bonus=existing.bonus||0;
+    const deduction=existing.deduction||0;
+    const note=existing.note||'';
+    const gross=(p*dailyRate)+(a*absPay)+(j*justPay);
+    const net=Math.max(0,gross+bonus-deduction);
+    pr.months[monthKey]={gross,present:p,absent:a,vacation:vac,justified:j,bonus,deduction,net,note,dailyRate};
+  });
+  renderPayroll();
+  pushNotif('💵',`تم احتساب أجور شهر ${MONTHS_AR[month-1]} ${year}`);
+}
+
+function renderPayroll(){
+  const yearEl=document.getElementById('pay-year-sel');
+  const monthEl=document.getElementById('pay-month-sel');
+  if(!yearEl||!monthEl)return;
+  const year=Number(yearEl.value);
+  const month=Number(monthEl.value);
+  const monthKey=`${year}-${String(month).padStart(2,'0')}`;
+  const body=document.getElementById('payroll-body');
+  const selLabel=document.getElementById('pay-sel-month-label');
+  if(selLabel) selLabel.textContent=`${MONTHS_AR[month-1]} ${year}`;
+  if(!db.employees.length){
+    body.innerHTML=emptyHTML('💵','لا يوجد موظفون','أضف موظفين أولاً');
+    document.getElementById('pay-emp-count').textContent=0;
+    document.getElementById('pay-total-month').textContent='0 دج';
+    return;
+  }
+  let html='';
+  let grandTotal=0;
+  db.employees.forEach((emp,ei)=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    const pr=getPayrollKey(empKey);
+    const mo=pr.months[monthKey];
+    const dailyRate=pr.baseSalary||0;
+    const net=mo?mo.net:0;
+    grandTotal+=net;
+    const hasData=!!mo;
+    html+=`<div class="table-row"><div class="accent-bar"></div>
+      <div class="td"><span style="font-size:11px;color:var(--accent);font-weight:800">${emp.id||'—'}</span></div>
+      <div class="td" style="font-weight:700">${empKey}<br><span style="font-size:10px;color:var(--muted)">${emp.role||''}</span></div>
+      <div class="td">${dailyRate?dailyRate.toLocaleString()+' دج':'<span style="color:var(--red)">غير محدد</span>'}</div>
+      <div class="td" style="color:#065f46;font-weight:700">${hasData?mo.present:'—'}</div>
+      <div class="td" style="color:#991b1b;font-weight:700">${hasData?mo.absent:'—'}</div>
+      <div class="td" style="color:#854d0e">${hasData?(mo.justified||0):'—'}</div>
+      <div class="td" style="color:#7c3aed;font-weight:700">${hasData&&mo.bonus?'+'+mo.bonus.toLocaleString()+' دج':'—'}</div>
+      <div class="td" style="color:#ef4444">${hasData&&mo.deduction?'-'+mo.deduction.toLocaleString()+' دج':'—'}</div>
+      <div class="td" style="font-weight:800;font-size:15px;color:${net>0?'#065f46':'var(--muted)'}">${net?net.toLocaleString()+' دج':'—'}</div>
+      <div class="td">
+        <button class="btn-pdf" onclick="openPayrollEdit('${empKey.replace(/'/g,"\\'")}','${monthKey}')">✏️ تعديل</button>
+        <button class="btn-report" style="font-size:11px;padding:4px 8px" onclick="showEmpPayHistory('${empKey.replace(/'/g,"\\'")}')">📊 تاريخ</button>
+      </div>
+    </div>`;
+  });
+  body.innerHTML=html||emptyHTML('💵','لا توجد بيانات');
+  document.getElementById('pay-emp-count').textContent=db.employees.length;
+  document.getElementById('pay-total-month').textContent=grandTotal.toLocaleString()+' دج';
+}
+
+function openPayrollSettings(){
+  if(!db.employees.length){alert('لا يوجد موظفون');return;}
+  const list=document.getElementById('payroll-settings-list');
+  list.innerHTML=db.employees.map((emp,i)=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    const pr=getPayrollKey(empKey);
+    return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:10px">
+      <div style="font-weight:700;margin-bottom:8px">${emp.id?`<span style="color:var(--accent);font-size:11px">#${emp.id}</span> `:''}${empKey} <span style="color:var(--muted);font-size:12px">${emp.role||''}</span></div>
+      <div class="form-grid">
+        <div class="form-row"><label class="form-label">الأجر اليومي (دج)</label>
+          <input class="form-input" id="pset-daily-${i}" type="number" min="0" value="${pr.baseSalary||0}" placeholder="0"></div>
+        <div class="form-row"><label class="form-label">أجر يوم الغياب (دج)</label>
+          <input class="form-input" id="pset-abs-${i}" type="number" min="0" value="${pr.absencePay||0}" placeholder="0 = بدون أجر"></div>
+      </div>
+      <div class="form-row"><label class="form-label">أجر يوم الغياب المبرر (دج)</label>
+        <input class="form-input" id="pset-just-${i}" type="number" min="0" value="${pr.justifiedPay||pr.baseSalary||0}" placeholder="عادةً مثل الأجر اليومي"></div>
+    </div>`;
+  }).join('');
+  openModal('modal-payroll-settings');
+}
+
+function savePayrollSettings(){
+  db.employees.forEach((emp,i)=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    const pr=getPayrollKey(empKey);
+    pr.baseSalary=Number(document.getElementById(`pset-daily-${i}`).value||0);
+    pr.absencePay=Number(document.getElementById(`pset-abs-${i}`).value||0);
+    pr.justifiedPay=Number(document.getElementById(`pset-just-${i}`).value||0);
+  });
+  closeModal('modal-payroll-settings');
+  pushNotif('⚙️','تم حفظ إعدادات الأجور');
+  renderPayroll();
+}
+
+function openPayrollEdit(empKey,monthKey){
+  const pr=getPayrollKey(empKey);
+  const mo=pr.months[monthKey]||{};
+  document.getElementById('pedit-empkey').value=empKey;
+  document.getElementById('pedit-monthkey').value=monthKey;
+  document.getElementById('pedit-bonus').value=mo.bonus||0;
+  document.getElementById('pedit-deduction').value=mo.deduction||0;
+  document.getElementById('pedit-note').value=mo.note||'';
+  updatePayrollEditPreview();
+  openModal('modal-payroll-edit');
+}
+function updatePayrollEditPreview(){
+  const empKey=document.getElementById('pedit-empkey').value;
+  const monthKey=document.getElementById('pedit-monthkey').value;
+  if(!empKey||!monthKey)return;
+  const pr=getPayrollKey(empKey);
+  const mo=pr.months[monthKey];
+  if(!mo){document.getElementById('pedit-preview').innerHTML='<span style="color:var(--muted)">احسب الأجر أولاً ثم عدّله</span>';return;}
+  const bonus=Number(document.getElementById('pedit-bonus').value||0);
+  const ded=Number(document.getElementById('pedit-deduction').value||0);
+  const net=Math.max(0,(mo.gross||0)+bonus-ded);
+  document.getElementById('pedit-preview').innerHTML=`
+    <span style="color:var(--muted)">الأجر الأساسي: ${(mo.gross||0).toLocaleString()} دج</span>
+    ${bonus?` + مكافأة: <strong style="color:#065f46">${bonus.toLocaleString()} دج</strong>`:''}
+    ${ded?` - خصم: <strong style="color:#ef4444">${ded.toLocaleString()} دج</strong>`:''}
+    <br><strong>الصافي: ${net.toLocaleString()} دج</strong>`;
+}
+function savePayrollEdit(){
+  const empKey=document.getElementById('pedit-empkey').value;
+  const monthKey=document.getElementById('pedit-monthkey').value;
+  const pr=getPayrollKey(empKey);
+  if(!pr.months[monthKey]) pr.months[monthKey]={gross:0,present:0,absent:0,vacation:0,justified:0};
+  const mo=pr.months[monthKey];
+  mo.bonus=Number(document.getElementById('pedit-bonus').value||0);
+  mo.deduction=Number(document.getElementById('pedit-deduction').value||0);
+  mo.note=document.getElementById('pedit-note').value;
+  mo.net=Math.max(0,(mo.gross||0)+mo.bonus-mo.deduction);
+  closeModal('modal-payroll-edit');
+  renderPayroll();
+  pushNotif('✏️',`تم تعديل أجر ${empKey} — الصافي: ${mo.net.toLocaleString()} دج`);
+}
+
+function showEmpPayHistory(empKey){
+  const pr=getPayrollKey(empKey);
+  const months=Object.keys(pr.months).sort();
+  if(!months.length){alert('لا يوجد سجل أجور لهذا الموظف بعد');return;}
+  let rows=months.map(mk=>{
+    const mo=pr.months[mk];
+    const [y,m]=mk.split('-');
+    return `<tr>
+      <td style="padding:8px;border:1px solid #e5e7eb">${MONTHS_AR[Number(m)-1]} ${y}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#065f46">${mo.present||0}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#991b1b">${mo.absent||0}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#7c3aed;font-weight:800">${(mo.gross||0).toLocaleString()} دج</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#065f46">${mo.bonus?'+'+mo.bonus.toLocaleString():''}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;color:#ef4444">${mo.deduction?'-'+mo.deduction.toLocaleString():''}</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;font-weight:800;font-size:14px">${(mo.net||0).toLocaleString()} دج</td>
+      <td style="padding:8px;border:1px solid #e5e7eb;font-size:11px;color:#6b7280">${mo.note||''}</td>
+    </tr>`;
+  }).join('');
+  const total=months.reduce((s,mk)=>s+(pr.months[mk].net||0),0);
+  const w=window.open('','_blank','width=800,height=700');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل أجور - ${empKey}</title>
+  <style>body{font-family:Arial,sans-serif;padding:30px;direction:rtl}table{width:100%;border-collapse:collapse}th{background:#7c3aed;color:#fff;padding:10px;border:1px solid #ddd}td{border:1px solid #ddd;padding:8px;text-align:right}</style></head>
+  <body><h2>💵 سجل أجور: ${empKey}</h2><p style="color:#6b7280">الأجر اليومي: ${(pr.baseSalary||0).toLocaleString()} دج | أجر الغياب: ${(pr.absencePay||0).toLocaleString()} دج | أجر المبرر: ${(pr.justifiedPay||0).toLocaleString()} دج</p>
+  <table><thead><tr><th>الشهر</th><th>حاضر</th><th>غائب</th><th>الأجر الأساسي</th><th>مكافأة</th><th>خصم</th><th>الصافي</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>
+  <div style="margin-top:16px;font-size:18px;font-weight:800;color:#7c3aed">الإجمالي السنوي: ${total.toLocaleString()} دج</div>
+  <script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+
+function exportPayrollReport(){
+  const yearEl=document.getElementById('pay-year-sel');
+  const monthEl=document.getElementById('pay-month-sel');
+  if(!yearEl||!monthEl)return;
+  const year=Number(yearEl.value);
+  const month=Number(monthEl.value);
+  const monthKey=`${year}-${String(month).padStart(2,'0')}`;
+  if(!db.employees.length){alert('لا يوجد موظفون');return;}
+  let rows='';let grandTotal=0;
+  db.employees.forEach(emp=>{
+    const empKey=`${emp.fname} ${emp.lname}`;
+    const pr=getPayrollKey(empKey);
+    const mo=pr.months[monthKey]||{};
+    const net=mo.net||0;grandTotal+=net;
+    rows+=`<tr><td>${emp.id||'—'}</td><td>${empKey}</td><td>${emp.role||''}</td><td>${(pr.baseSalary||0).toLocaleString()} دج</td>
+      <td>${mo.present||0}</td><td>${mo.absent||0}</td><td>${mo.justified||0}</td>
+      <td>${mo.bonus?mo.bonus.toLocaleString():0} دج</td><td>${mo.deduction?mo.deduction.toLocaleString():0} دج</td>
+      <td style="font-weight:800">${net.toLocaleString()} دج</td><td>${mo.note||''}</td></tr>`;
+  });
+  const w=window.open('','_blank','width=950,height=800');
+  w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير الأجور - ${MONTHS_AR[month-1]} ${year}</title>
+  <style>body{font-family:Arial,sans-serif;padding:30px;direction:rtl}table{width:100%;border-collapse:collapse}th{background:#7c3aed;color:#fff;padding:10px;border:1px solid #ddd;font-size:12px}td{border:1px solid #ddd;padding:7px;text-align:right;font-size:12px}</style></head>
+  <body><div style="text-align:center;margin-bottom:24px"><div style="background:#7c3aed;color:#fff;display:inline-block;padding:8px 24px;border-radius:8px;font-size:20px;font-weight:800">OrlitERP</div>
+  <h2>تقرير الأجور — ${MONTHS_AR[month-1]} ${year}</h2></div>
+  <table><thead><tr><th>ID</th><th>الموظف</th><th>المنصب</th><th>الأجر اليومي</th><th>حاضر</th><th>غائب</th><th>مبرر</th><th>مكافأة</th><th>خصم</th><th>الصافي</th><th>ملاحظة</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <div style="margin-top:20px;font-size:18px;font-weight:800;color:#7c3aed;text-align:left">إجمالي الأجور: ${grandTotal.toLocaleString()} دج</div>
+  <script>window.print();<\/script></body></html>`);
+  w.document.close();
+}
+document.addEventListener('input',function(e){
+  const phoneIds=['sup-phone','cus-phone','emp-phone'];
+  const emailIds=['sup-email','cus-email','emp-email'];
+  if(phoneIds.includes(e.target.id)){
+    const errId=e.target.id+'-err';
+    e.target.value=e.target.value.replace(/[^+\d\s\-()]/g,'');
+    if(e.target.value)validatePhone(e.target.value,errId);else clearErr(errId);
+  }
+  if(emailIds.includes(e.target.id)){
+    const errId=e.target.id+'-err';
+    if(e.target.value&&e.target.value.length>4)validateEmail(e.target.value,errId);else clearErr(errId);
+  }
+});
+
+// =============================================================
+// INIT
+// =============================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(el=>el.value=today);
+
+  // Footer date
+  const fd=document.getElementById('footer-date');
+  if(fd){const now=new Date();fd.textContent=now.toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+
+  // Render all sections with demo data
+  ['suppliers','customers','materials','products','employees',
+   'inventory','stockmovements','invoices','manufacturing'].forEach(s=>renderSection(s));
+  renderSales();
+  renderPurchases();
+  renderAttGrid();
+  // Refresh selects so modals work correctly
+  refreshSaleProducts();
+  refreshPurchMaterials();
+  refreshMfgProducts();
+  updateDash();
+  setTimeout(()=>updateDashCharts(),100);
+});
+</script>
+</body>
+</html>
